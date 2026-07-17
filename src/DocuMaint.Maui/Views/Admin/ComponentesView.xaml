@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:DocuMaint.Maui.ViewModels.Admin"
+    xmlns:dto="clr-namespace:DocuMaint.Maui.DTOs" x:Class="DocuMaint.Maui.Views.Admin.ComponentesView"
+    x:DataType="vm:ComponentesViewModel"
+    Title="Componentes"
+    BackgroundColor="{StaticResource DeepNavy}">
+
+    <Grid RowDefinitions="Auto,*" Padding="12,8" RowSpacing="10">
+        <Border Grid.Row="0" Padding="12,10" StrokeShape="RoundRectangle 12"
+                Stroke="{StaticResource CardBorder}" StrokeThickness="1"
+                BackgroundColor="{StaticResource CardBackground}">
+            <VerticalStackLayout Spacing="8">
+                <Border Stroke="{StaticResource CardBorder}" StrokeThickness="1" StrokeShape="RoundRectangle 10"
+                        BackgroundColor="{StaticResource CardBackground}" Padding="4,0">
+                    <Picker Title="Seleccionar equipo..."
+                            ItemsSource="{Binding EquiposPadre}"
+                            SelectedItem="{Binding EquipoPadreSeleccionado}"
+                            ItemDisplayBinding="{Binding Codigo}" FontSize="14"
+                            TextColor="{StaticResource OpticalWhite}" TitleColor="{StaticResource MidGrey}"
+                            BackgroundColor="Transparent" />
+                </Border>
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                    <Entry Text="{Binding NombreNuevoComponente}"
+                                       Placeholder="Código del componente (ej: CMP-AY)"
+                                       TextColor="{StaticResource OpticalWhite}"
+                                       PlaceholderColor="{StaticResource MidGrey}" />
+                    <Button Grid.Column="1" Text="+ Agregar"
+                                    Command="{Binding AgregarComponenteCommand}"
+                                    BackgroundColor="{StaticResource ElectricCyan}"
+                                    TextColor="{StaticResource OpticalWhite}"
+                                    HeightRequest="44" FontSize="14" FontAttributes="Bold" />
+                </Grid>
+            </VerticalStackLayout>
+        </Border>
+
+        <RefreshView Grid.Row="1" IsRefreshing="{Binding IsBusy}"
+                     Command="{Binding CargarComponentesCommand}">
+            <CollectionView ItemsSource="{Binding Componentes}">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="dto:TaxonomyItemDto">
+                        <Border Margin="0,4" Padding="12,10" StrokeShape="RoundRectangle 10"
+                                Stroke="{StaticResource CardBorder}" StrokeThickness="1"
+                                BackgroundColor="{StaticResource CardBackground}">
+                            <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
+                                <Border Grid.Column="0" StrokeShape="RoundRectangle 6" StrokeThickness="0"
+                                        BackgroundColor="{StaticResource CardBackground}" Padding="8,4"
+                                        VerticalOptions="Center">
+                                    <Label Text="{Binding Codigo}" FontSize="13"
+                                           TextColor="{StaticResource ElectricCyan}" FontAttributes="Bold" />
+                                </Border>
+                                <Label Grid.Column="1" Text="{Binding Nombre}" FontSize="14"
+                                       TextColor="{StaticResource OpticalWhite}" VerticalOptions="Center" />
+                                <Label Grid.Column="2" Text="{Binding EquipoCodigo}" FontSize="11"
+                                       TextColor="{StaticResource MidGrey}" VerticalOptions="Center" />
+                                <Button Grid.Column="3" Text="✕" FontSize="12"
+                                        WidthRequest="32" HeightRequest="32"
+                                        BackgroundColor="Transparent" TextColor="{StaticResource ErrorText}" Padding="0"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ComponentesViewModel}}, Path=EliminarComponenteCommand}"
+                                        CommandParameter="{Binding .}" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+                <CollectionView.EmptyView>
+                    <Label Text="No hay componentes registrados" FontSize="14" TextColor="{StaticResource MidGrey}"
+                           HorizontalTextAlignment="Center" Margin="0,40" />
+                </CollectionView.EmptyView>
+            </CollectionView>
+        </RefreshView>
+    </Grid>
+</ContentPage>

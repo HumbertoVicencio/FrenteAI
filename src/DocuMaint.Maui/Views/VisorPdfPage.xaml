@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:DocuMaint.Maui.ViewModels"
+    x:Class="DocuMaint.Maui.Views.VisorPdfPage"
+    x:DataType="vm:VisorPdfViewModel"
+    Title="{Binding TituloDocumento}"
+    BackgroundColor="{StaticResource DeepNavy}"
+    Shell.NavBarIsVisible="False">
+
+    <Grid RowDefinitions="Auto,*" RowSpacing="0">
+
+        <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Padding="12,8" ColumnSpacing="10"
+              BackgroundColor="{StaticResource DarkSlate}">
+            <Button Grid.Column="0" Text="← Volver" Command="{Binding CerrarCommand}"
+                    BackgroundColor="Transparent" TextColor="{StaticResource ElectricCyan}" FontSize="15" Padding="0" />
+            <Label Grid.Column="1" Text="{Binding TituloDocumento}" FontSize="16" FontAttributes="Bold"
+                   TextColor="{StaticResource OpticalWhite}" VerticalOptions="Center" LineBreakMode="TailTruncation" MaxLines="1" />
+        </Grid>
+
+        <ScrollView Grid.Row="1" Orientation="Vertical" BackgroundColor="#525659">
+            <VerticalStackLayout x:Name="PagesContainer" Spacing="2" Padding="4" />
+        </ScrollView>
+
+        <ActivityIndicator Grid.Row="1"
+                           IsRunning="{Binding IsBusy}"
+                           IsVisible="{Binding IsBusy}"
+                           Color="{StaticResource ElectricCyan}"
+                           HeightRequest="40"
+                           VerticalOptions="Center"
+                           HorizontalOptions="Center" />
+
+    </Grid>
+</ContentPage>

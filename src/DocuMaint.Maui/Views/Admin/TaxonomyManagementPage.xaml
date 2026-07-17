@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:DocuMaint.Maui.ViewModels.Admin"
+    xmlns:dto="clr-namespace:DocuMaint.Maui.DTOs" x:Class="DocuMaint.Maui.Views.Admin.TaxonomyManagementPage"
+    x:DataType="vm:TaxonomyManagementViewModel"
+    Title="Taxonomía"
+    BackgroundColor="{StaticResource DeepNavy}">
+
+    <ScrollView BackgroundColor="Transparent">
+        <VerticalStackLayout Padding="14" Spacing="14">
+
+            <!-- ═══ CATEGORÍAS ═══ -->
+            <Border Style="{StaticResource CardStyle}">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Categorías" FontSize="18" FontAttributes="Bold"
+                           TextColor="{StaticResource OpticalWhite}" />
+                    <CollectionView ItemsSource="{Binding Categorias}" HeightRequest="180"
+                                    BackgroundColor="Transparent">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="dto:TaxonomyItemDto">
+                                <SwipeView>
+                                    <SwipeView.RightItems>
+                                        <SwipeItems>
+                                            <SwipeItem Text="Editar" BackgroundColor="{StaticResource NeonBlue}"
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:TaxonomyManagementViewModel}}, Path=EditarCategoriaCommand}"
+                                                CommandParameter="{Binding .}" />
+                                            <SwipeItem Text="Eliminar" BackgroundColor="{StaticResource ErrorBackground}"
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:TaxonomyManagementViewModel}}, Path=EliminarCategoriaCommand}"
+                                                CommandParameter="{Binding .}" />
+                                        </SwipeItems>
+                                    </SwipeView.RightItems>
+                                    <Border Padding="10,10" Margin="0,2" StrokeShape="RoundRectangle 8"
+                                            Stroke="{StaticResource CardBorder}" StrokeThickness="1"
+                                            BackgroundColor="{StaticResource CardBackground}">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <Label Text="{Binding Nombre}" FontSize="15"
+                                                   TextColor="{StaticResource OpticalWhite}" VerticalOptions="Center" />
+                                            <Label Grid.Column="1" Text="{Binding CantidadDocumentos, StringFormat='{0} docs'}"
+                                                   FontSize="12" TextColor="{StaticResource MidGrey}" VerticalOptions="Center" />
+                                        </Grid>
+                                    </Border>
+                                </SwipeView>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Entry Text="{Binding NuevoNombre}" Placeholder="Nombre categoría"
+                                           />
+                        <Button Grid.Column="1" Text="Crear" Command="{Binding CrearCategoriaCommand}"
+                                        WidthRequest="72" HeightRequest="42"
+                                        BackgroundColor="{StaticResource NeonBlue}"
+                                        TextColor="{StaticResource OpticalWhite}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- ═══ EQUIPOS ═══ -->
+            <Border Style="{StaticResource CardStyle}">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Equipos" FontSize="18" FontAttributes="Bold"
+                           TextColor="{StaticResource OpticalWhite}" />
+                    <CollectionView ItemsSource="{Binding Equipos}" HeightRequest="180"
+                                    BackgroundColor="Transparent">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="dto:TaxonomyItemDto">
+                                <SwipeView>
+                                    <SwipeView.RightItems>
+                                        <SwipeItems>
+                                            <SwipeItem Text="Editar" BackgroundColor="{StaticResource NeonBlue}"
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:TaxonomyManagementViewModel}}, Path=EditarEquipoCommand}"
+                                                CommandParameter="{Binding .}" />
+                                            <SwipeItem Text="Eliminar" BackgroundColor="{StaticResource ErrorBackground}"
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:TaxonomyManagementViewModel}}, Path=EliminarEquipoCommand}"
+                                                CommandParameter="{Binding .}" />
+                                        </SwipeItems>
+                                    </SwipeView.RightItems>
+                                    <Border Padding="10,10" Margin="0,2" StrokeShape="RoundRectangle 8"
+                                            Stroke="{StaticResource CardBorder}" StrokeThickness="1"
+                                            BackgroundColor="{StaticResource CardBackground}">
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                                            <Border StrokeShape="RoundRectangle 6" StrokeThickness="0"
+                                                    BackgroundColor="{StaticResource ChipEquipo}" Padding="8,3">
+                                                <Label Text="{Binding Codigo}" FontSize="12" FontAttributes="Bold"
+                                                       TextColor="{StaticResource ElectricCyan}" />
+                                            </Border>
+                                            <Label Grid.Column="1" Text="{Binding Nombre}" FontSize="15"
+                                                   TextColor="{StaticResource OpticalWhite}" VerticalOptions="Center" />
+                                            <Label Grid.Column="2" Text="{Binding CantidadDocumentos, StringFormat='{0} docs'}"
+                                                   FontSize="12" TextColor="{StaticResource MidGrey}" VerticalOptions="Center" />
+                                        </Grid>
+                                    </Border>
+                                </SwipeView>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                    <Grid ColumnDefinitions="*,*,Auto" ColumnSpacing="6">
+                        <Entry Grid.Column="0" Text="{Binding NuevoCodigo}" Placeholder="Código"
+                                           />
+                        <Entry Grid.Column="1" Text="{Binding NuevoNombre}" Placeholder="Nombre"
+                                           />
+                        <Button Grid.Column="2" Text="Crear" Command="{Binding CrearEquipoCommand}"
+                                        WidthRequest="72" HeightRequest="42"
+                                        BackgroundColor="{StaticResource NeonBlue}"
+                                        TextColor="{StaticResource OpticalWhite}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- ═══ COMPONENTES ═══ -->
+            <Border Style="{StaticResource CardStyle}">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Componentes" FontSize="18" FontAttributes="Bold"
+                           TextColor="{StaticResource OpticalWhite}" />
+                    <CollectionView ItemsSource="{Binding Componentes}" HeightRequest="180"
+                                    BackgroundColor="Transparent">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="dto:TaxonomyItemDto">
+                                <SwipeView>
+                                    <SwipeView.RightItems>
+                                        <SwipeItems>
+                                            <SwipeItem Text="Editar" BackgroundColor="{StaticResource NeonBlue}"
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:TaxonomyManagementViewModel}}, Path=EditarComponenteCommand}"
+                                                CommandParameter="{Binding .}" />
+                                            <SwipeItem Text="Eliminar" BackgroundColor="{StaticResource ErrorBackground}"
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:TaxonomyManagementViewModel}}, Path=EliminarComponenteCommand}"
+                                                CommandParameter="{Binding .}" />
+                                        </SwipeItems>
+                                    </SwipeView.RightItems>
+                                    <Border Padding="10,10" Margin="0,2" StrokeShape="RoundRectangle 8"
+                                            Stroke="{StaticResource CardBorder}" StrokeThickness="1"
+                                            BackgroundColor="{StaticResource CardBackground}">
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                                            <Border StrokeShape="RoundRectangle 6" StrokeThickness="0"
+                                                    BackgroundColor="{StaticResource ChipComponente}" Padding="8,3">
+                                                <Label Text="{Binding Codigo}" FontSize="12" FontAttributes="Bold"
+                                                       TextColor="{StaticResource GlimmerYellow}" />
+                                            </Border>
+                                            <VerticalStackLayout Grid.Column="1" Spacing="2">
+                                                <Label Text="{Binding Nombre}" FontSize="15"
+                                                       TextColor="{StaticResource OpticalWhite}" />
+                                                <Label Text="{Binding EquipoNombre}" FontSize="11"
+                                                       TextColor="{StaticResource MidGrey}" />
+                                            </VerticalStackLayout>
+                                            <Label Grid.Column="2" Text="{Binding CantidadDocumentos, StringFormat='{0} docs'}"
+                                                   FontSize="12" TextColor="{StaticResource MidGrey}" VerticalOptions="Center" />
+                                        </Grid>
+                                    </Border>
+                                </SwipeView>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                    <Grid ColumnDefinitions="*,*,*,Auto" ColumnSpacing="6">
+                        <Border Grid.Column="0" Stroke="{StaticResource CardBorder}" StrokeThickness="1"
+                                StrokeShape="RoundRectangle 10" BackgroundColor="{StaticResource CardBackground}">
+                            <Picker Title="Equipo" ItemsSource="{Binding Equipos}"
+                                    SelectedItem="{Binding EquipoPadreSeleccionado}"
+                                    ItemDisplayBinding="{Binding Nombre}" />
+                        </Border>
+                        <Entry Grid.Column="1" Text="{Binding NuevoCodigo}" Placeholder="Código"
+                                           />
+                        <Entry Grid.Column="2" Text="{Binding NuevoNombre}" Placeholder="Nombre"
+                                           />
+                        <Button Grid.Column="3" Text="Crear" Command="{Binding CrearComponenteCommand}"
+                                        WidthRequest="72" HeightRequest="42"
+                                        BackgroundColor="{StaticResource NeonBlue}"
+                                        TextColor="{StaticResource OpticalWhite}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

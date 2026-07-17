@@ -1,0 +1,153 @@
+<?xml version = "1.0" encoding = "UTF-8" ?>
+<Application xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:DocuMaint.Maui"
+             x:Class="DocuMaint.Maui.App">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>                <ResourceDictionary Source="Resources/Styles/Colors.xaml" />
+                <ResourceDictionary Source="Resources/Styles/Styles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- GRADIENTES -->
+            <LinearGradientBrush x:Key="CyanGlowBrush" StartPoint="0,0" EndPoint="1,0">
+                <GradientStop Color="{StaticResource ElectricCyan}" Offset="0.0" />
+                <GradientStop Color="{StaticResource NeonBlue}" Offset="1.0" />
+            </LinearGradientBrush>
+
+            <!-- SOMBRAS (no disponibles como recursos en .NET 10 MAUI) -->
+
+            <!-- ESTILOS DE TEXTO -->
+            <Style x:Key="TitleTextStyle" TargetType="Label">
+                <Setter Property="TextColor" Value="{StaticResource OpticalWhite}" />
+                <Setter Property="FontSize" Value="22" />
+                <Setter Property="FontAttributes" Value="Bold" />
+            </Style>
+
+            <Style x:Key="SubtitleTextStyle" TargetType="Label">
+                <Setter Property="TextColor" Value="{StaticResource LightGrey}" />
+                <Setter Property="FontSize" Value="14" />
+            </Style>
+
+            <Style x:Key="BodyTextStyle" TargetType="Label">
+                <Setter Property="TextColor" Value="{StaticResource LightGrey}" />
+                <Setter Property="FontSize" Value="15" />
+            </Style>
+
+            <Style x:Key="CaptionTextStyle" TargetType="Label">
+                <Setter Property="TextColor" Value="{StaticResource MidGrey}" />
+                <Setter Property="FontSize" Value="13" />
+            </Style>
+
+            <Style x:Key="AccentLabelStyle" TargetType="Label">
+                <Setter Property="TextColor" Value="{StaticResource ElectricCyan}" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="FontAttributes" Value="Bold" />
+            </Style>
+
+            <!--  CARD BORDER -->
+            <Style x:Key="CardBorderStyle" TargetType="Border">
+                <Setter Property="Stroke" Value="{StaticResource CardBorder}" />
+                <Setter Property="StrokeThickness" Value="1" />
+                <Setter Property="StrokeShape" Value="RoundRectangle 16" />
+                <Setter Property="BackgroundColor" Value="{StaticResource DarkSlate}" />
+                <Setter Property="Padding" Value="20" />
+            </Style>
+
+            <Style x:Key="InputBorderStyle" TargetType="Border">
+                <Setter Property="Stroke" Value="{StaticResource NeonBlue}" />
+                <Setter Property="StrokeThickness" Value="1" />
+                <Setter Property="StrokeShape" Value="RoundRectangle 12" />
+                <Setter Property="BackgroundColor" Value="{StaticResource CardBackground}" />
+                <Setter Property="Padding" Value="4,0" />
+            </Style>
+
+            <!--  GLOW BUTTON (envuelto en Border con gradiente) -->
+            <Style x:Key="GlowButtonBorderStyle" TargetType="Border">
+                <Setter Property="StrokeThickness" Value="0" />
+                <Setter Property="StrokeShape" Value="RoundRectangle 14" />
+                <Setter Property="Background" Value="{StaticResource CyanGlowBrush}" />
+                <Setter Property="HeightRequest" Value="52" />
+            </Style>
+
+            <Style x:Key="GlowButtonStyle" TargetType="Button">
+                <Setter Property="BackgroundColor" Value="Transparent" />
+                <Setter Property="TextColor" Value="{StaticResource OpticalWhite}" />
+                <Setter Property="FontSize" Value="16" />
+                <Setter Property="FontAttributes" Value="Bold" />
+            </Style>
+
+            <!--  PREMIUM ENTRY -->
+            <Style x:Key="PremiumEntryStyle" TargetType="Entry">
+                <Setter Property="TextColor" Value="{StaticResource OpticalWhite}" />
+                <Setter Property="PlaceholderColor" Value="{StaticResource MidGrey}" />
+                <Setter Property="BackgroundColor" Value="Transparent" />
+                <Setter Property="FontSize" Value="15" />
+            </Style>
+
+            <!--  PREMIUM PICKER -->
+            <Style x:Key="PremiumPickerStyle" TargetType="Picker">
+                <Setter Property="TextColor" Value="{StaticResource OpticalWhite}" />
+                <Setter Property="TitleColor" Value="{StaticResource MidGrey}" />
+                <Setter Property="BackgroundColor" Value="Transparent" />
+                <Setter Property="FontSize" Value="14" />
+            </Style>
+
+            <!--  ERROR BORDER -->
+            <Style x:Key="ErrorBorderStyle" TargetType="Border">
+                <Setter Property="StrokeShape" Value="RoundRectangle 10" />
+                <Setter Property="Stroke" Value="{StaticResource ErrorBorder}" />
+                <Setter Property="StrokeThickness" Value="1" />
+                <Setter Property="BackgroundColor" Value="{StaticResource ErrorBackground}" />
+                <Setter Property="Padding" Value="12,8" />
+            </Style>
+
+            <Style x:Key="ErrorTextStyle" TargetType="Label">
+                <Setter Property="TextColor" Value="{StaticResource ErrorText}" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="HorizontalTextAlignment" Value="Center" />
+            </Style>
+
+            <!--  ESTILOS GLOBALES IMPL�CITOS (Fase 2) -->
+
+            <Style TargetType="Button">
+                <Setter Property="BackgroundColor" Value="{StaticResource NeonBlue}" />
+                <Setter Property="TextColor" Value="{StaticResource OpticalWhite}" />
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="Padding" Value="24,12" />
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="FontAttributes" Value="Bold" />
+                <Setter Property="MinimumHeightRequest" Value="40" />
+            </Style>
+
+            <Style x:Key="CardStyle" TargetType="Border">
+                <Setter Property="Stroke" Value="{StaticResource CardBorder}" />
+                <Setter Property="StrokeThickness" Value="1" />
+                <Setter Property="StrokeShape" Value="RoundRectangle 16" />
+                <Setter Property="BackgroundColor" Value="{StaticResource DarkSlate}" />
+                <Setter Property="Padding" Value="16" />
+            </Style>
+
+            <Style TargetType="Entry">
+                <Setter Property="TextColor" Value="{StaticResource OpticalWhite}" />
+                <Setter Property="PlaceholderColor" Value="{StaticResource MidGrey}" />
+                <Setter Property="BackgroundColor" Value="Transparent" />
+                <Setter Property="FontSize" Value="15" />
+            </Style>
+
+            <Style TargetType="Picker">
+                <Setter Property="TextColor" Value="{StaticResource OpticalWhite}" />
+                <Setter Property="TitleColor" Value="{StaticResource MidGrey}" />
+                <Setter Property="BackgroundColor" Value="Transparent" />
+                <Setter Property="FontSize" Value="14" />
+            </Style>
+
+            <!--  PAGE BACKGROUND -->
+            <Style TargetType="NavigationPage">
+                <Setter Property="BarBackgroundColor" Value="{StaticResource DarkSlate}" />
+                <Setter Property="BarTextColor" Value="{StaticResource OpticalWhite}" />
+            </Style>
+
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

@@ -1,0 +1,6 @@
+@DocuMaint.WebAPI_HostAddress = http://localhost:5023
+
+GET {{DocuMaint.WebAPI_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

@@ -1,0 +1,24 @@
+# Visual Studio / .NET
+.vs/
+[Db]bin/
+[Db]obj/
+[Dd]ebug/
+[Rr]elease/
+*.user
+*.userosscache
+*.suo
+*.userprefs
+*.sln.docstates
+
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+build/
+flutter_export_environment.sh
+ios/Flutter/flutter_export_environment.sh
+lib/generated_plugin_registrant.dart
+
+# Mac OS metadata
+.DS_Store

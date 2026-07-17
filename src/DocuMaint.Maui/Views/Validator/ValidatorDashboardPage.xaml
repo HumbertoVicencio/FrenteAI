@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:DocuMaint.Maui.ViewModels.Validator"
+    xmlns:dto="clr-namespace:DocuMaint.Maui.DTOs" x:Class="DocuMaint.Maui.Views.Validator.ValidatorDashboardPage"
+    x:DataType="vm:ValidatorDashboardViewModel"
+    Title="Validación"
+    BackgroundColor="{StaticResource DeepNavy}">
+
+    <Grid RowDefinitions="Auto,*" Padding="0" RowSpacing="0">
+
+        <!-- Header -->
+        <VerticalStackLayout Grid.Row="0" Padding="16,14" Spacing="4" BackgroundColor="{StaticResource DarkSlate}">
+            <Label Text="Documentos pendientes de revisión" FontSize="20" FontAttributes="Bold"
+                   TextColor="{StaticResource OpticalWhite}" />
+            <Label Text="{Binding Pendientes.Count, StringFormat='{0} documento(s) en espera'}"
+                   FontSize="13" TextColor="{StaticResource MidGrey}" />
+        </VerticalStackLayout>
+
+        <!-- Lista -->
+        <RefreshView Grid.Row="1" IsRefreshing="{Binding IsBusy}"
+                     Command="{Binding CargarPendientesCommand}"
+                     RefreshColor="{StaticResource ElectricCyan}">
+            <CollectionView ItemsSource="{Binding Pendientes}" BackgroundColor="Transparent">
+
+                <CollectionView.EmptyView>
+                    <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="10" Padding="32">
+                        <Border Stroke="{StaticResource CardBorder}" StrokeThickness="1" StrokeShape="RoundRectangle 24"
+                                BackgroundColor="{StaticResource CardBackground}" HeightRequest="72" WidthRequest="72"
+                                HorizontalOptions="Center">
+                            <Label Text="✅" FontSize="32" HorizontalTextAlignment="Center"
+                                   VerticalTextAlignment="Center" />
+                        </Border>
+                        <Label Text="No hay documentos pendientes" FontSize="16"
+                               TextColor="{StaticResource LightGrey}" HorizontalTextAlignment="Center" />
+                        <Label Text="Todo el contenido está validado" FontSize="13"
+                               TextColor="{StaticResource MidGrey}" HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
+                </CollectionView.EmptyView>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="dto:PendingDocItemDto">
+                        <Border Margin="14,5" Stroke="{StaticResource CardBorder}" StrokeThickness="1"
+                                StrokeShape="RoundRectangle 16" BackgroundColor="{StaticResource DarkSlate}"
+                                Padding="16,14">
+                            <VerticalStackLayout Spacing="10">
+                                <!-- Info -->
+                                <VerticalStackLayout Spacing="4">
+                                    <Label Text="{Binding Titulo}" FontSize="16" FontAttributes="Bold"
+                                           TextColor="{StaticResource OpticalWhite}" LineBreakMode="TailTruncation" MaxLines="2" />
+                                    <Label FontSize="12">
+                                        <Label.FormattedText>
+                                            <FormattedString>
+                                                <Span Text="{Binding EquipoCodigo}" TextColor="{StaticResource ElectricCyan}" FontAttributes="Bold" />
+                                                <Span Text=" · " TextColor="{StaticResource MidGrey}" />
+                                                <Span Text="{Binding CategoriaNombre}" TextColor="{StaticResource LightGrey}" />
+                                                <Span Text=" · v" TextColor="{StaticResource MidGrey}" />
+                                                <Span Text="{Binding NumeroVersion}" TextColor="{StaticResource LightGrey}" />
+                                            </FormattedString>
+                                        </Label.FormattedText>
+                                    </Label>
+                                    <Label Text="{Binding TamanoBytes, StringFormat='{0:N0} bytes'}"
+                                           FontSize="11" TextColor="{StaticResource MidGrey}" />
+                                    <Label FontSize="11" TextColor="{StaticResource MidGrey}">
+                                        <Label.FormattedText>
+                                            <FormattedString>
+                                                <Span Text="Subido por " />
+                                                <Span Text="{Binding CreadoPor}" FontAttributes="Italic" TextColor="{StaticResource LightGrey}" />
+                                                <Span Text=" · " />
+                                                <Span Text="{Binding FechaCreacion, StringFormat='{0:dd/MM/yyyy HH:mm}'}" />
+                                            </FormattedString>
+                                        </Label.FormattedText>
+                                    </Label>
+                                </VerticalStackLayout>
+
+                                <!-- Chips de componentes -->
+                                <FlexLayout Wrap="Wrap" Direction="Row"
+                                            BindableLayout.ItemsSource="{Binding Componentes}">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="dto:PendingComponenteDto">
+                                            <Border Padding="8,4" Margin="0,0,6,4" StrokeShape="RoundRectangle 6"
+                                                    Stroke="{StaticResource CardBorder}" StrokeThickness="1"
+                                                    BackgroundColor="{StaticResource CardBackground}">
+                                                <Label Text="{Binding Codigo}" FontSize="11"
+                                                       TextColor="{StaticResource ElectricCyan}" />
+                                            </Border>
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </FlexLayout>
+
+                                <!-- Botones -->
+                                <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                                    <Button Grid.Column="0" Text="✓ Aprobar"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ValidatorDashboardViewModel}}, Path=AprobarCommand}"
+                                            CommandParameter="{Binding .}"
+                                            BackgroundColor="{StaticResource NeonBlue}" TextColor="{StaticResource OpticalWhite}"
+                                            HeightRequest="44" FontSize="14" FontAttributes="Bold" />
+                                    <Button Grid.Column="1" Text="✗ Rechazar"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ValidatorDashboardViewModel}}, Path=RechazarCommand}"
+                                            CommandParameter="{Binding .}"
+                                            BackgroundColor="{StaticResource ErrorBackground}" TextColor="{StaticResource ErrorText}"
+                                            HeightRequest="44" FontSize="14" FontAttributes="Bold" />
+                                </Grid>
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+
+    </Grid>
+</ContentPage>

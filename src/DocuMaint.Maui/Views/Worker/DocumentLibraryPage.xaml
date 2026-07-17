@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:DocuMaint.Maui.ViewModels.Worker"
+    xmlns:models="clr-namespace:DocuMaint.Maui.Models"
+    xmlns:conv="clr-namespace:DocuMaint.Maui.Converters"
+    x:Class="DocuMaint.Maui.Views.Worker.DocumentLibraryPage"
+    x:DataType="vm:DocumentLibraryViewModel"
+    Title="Biblioteca"
+    BackgroundColor="{StaticResource DeepNavy}">
+
+    <ContentPage.Resources>
+        <conv:IsNotNullConverter x:Key="IsNotNull" />
+        <conv:BoolInvertConverter x:Key="BoolInvert" />
+
+        <!-- Grid Template (mosaico) -->
+        <DataTemplate x:Key="GridTemplate" x:DataType="models:DocumentoLocal">
+            <Border Margin="6,3" Stroke="{StaticResource CardBorder}" StrokeThickness="0.5"
+                    StrokeShape="RoundRectangle 12" BackgroundColor="{StaticResource CardBackground}"
+                    Padding="10,8">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer
+                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:DocumentLibraryViewModel}}, Path=AbrirDocumentoCommand}"
+                        CommandParameter="{Binding .}" />
+                </Border.GestureRecognizers>
+                <VerticalStackLayout Spacing="8" HorizontalOptions="Center">
+                    <Image Source="pdf_icon.png" HeightRequest="72" WidthRequest="72"
+                           Aspect="AspectFit" HorizontalOptions="Center" />
+                    <Label Text="{Binding Titulo}" FontSize="12" FontAttributes="Bold"
+                           TextColor="{StaticResource OpticalWhite}"
+                           LineBreakMode="TailTruncation" MaxLines="2"
+                           HorizontalTextAlignment="Center" />
+                    <Label FontSize="10" TextColor="{StaticResource MidGrey}" HorizontalTextAlignment="Center">
+                        <Label.FormattedText>
+                            <FormattedString>
+                                <Span Text="{Binding Equipo.Codigo}" FontAttributes="Bold" />
+                                <Span Text=" V" />
+                                <Span Text="{Binding NumeroVersion}" />
+                            </FormattedString>
+                        </Label.FormattedText>
+                    </Label>
+                </VerticalStackLayout>
+            </Border>
+        </DataTemplate>
+
+        <!-- List Template (horizontal) -->
+        <DataTemplate x:Key="ListTemplate" x:DataType="models:DocumentoLocal">
+            <Border Margin="12,3" Stroke="{StaticResource CardBorder}" StrokeThickness="0.5"
+                    StrokeShape="RoundRectangle 10" BackgroundColor="{StaticResource CardBackground}"
+                    Padding="10">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer
+                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:DocumentLibraryViewModel}}, Path=AbrirDocumentoCommand}"
+                        CommandParameter="{Binding .}" />
+                </Border.GestureRecognizers>
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                    <Image Grid.Column="0" Source="pdf_icon.png"
+                           HeightRequest="40" WidthRequest="40" Aspect="AspectFit" />
+                    <Label Grid.Column="1" Text="{Binding Titulo}" FontSize="14" FontAttributes="Bold"
+                           TextColor="{StaticResource OpticalWhite}" VerticalOptions="Center"
+                           LineBreakMode="TailTruncation" MaxLines="1" />
+                    <Label Grid.Column="2" FontSize="12" TextColor="{StaticResource MidGrey}"
+                           VerticalOptions="Center">
+                        <Label.FormattedText>
+                            <FormattedString>
+                                <Span Text="V" />
+                                <Span Text="{Binding NumeroVersion}" />
+                            </FormattedString>
+                        </Label.FormattedText>
+                    </Label>
+                </Grid>
+            </Border>
+        </DataTemplate>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,Auto,*" Padding="0" RowSpacing="0">
+
+        <!-- Barra superior: Filtro -->
+        <Grid Grid.Row="0" Padding="14,12" ColumnDefinitions="*,Auto" ColumnSpacing="10"
+              BackgroundColor="{StaticResource DarkSlate}">
+            <Border Grid.Column="0" Stroke="{StaticResource CardBorder}" StrokeThickness="1"
+                    StrokeShape="RoundRectangle 12" BackgroundColor="{StaticResource CardBackground}" Padding="4,0">
+                <Picker Title="Filtrar por equipo" ItemsSource="{Binding Equipos}"
+                        SelectedItem="{Binding FiltroEquipo}" ItemDisplayBinding="{Binding Codigo}"
+                        TextColor="{StaticResource OpticalWhite}" TitleColor="{StaticResource MidGrey}" FontSize="14"
+                        BackgroundColor="Transparent" />
+            </Border>
+            <Button Grid.Column="1" Text="✕" Command="{Binding LimpiarFiltroCommand}"
+                    IsVisible="{Binding FiltroEquipo, Converter={StaticResource IsNotNull}}"
+                    BackgroundColor="Transparent" TextColor="{StaticResource MidGrey}" FontSize="18" WidthRequest="44" />
+        </Grid>
+
+        <!-- Estado + Sync + Toggle -->
+        <Grid Grid.Row="1" Padding="14,6" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8"
+              BackgroundColor="{StaticResource DarkSlate}">
+            <Label Grid.Column="0" Text="{Binding EstadoSync}"
+                   FontSize="11" TextColor="{StaticResource MidGrey}"
+                   VerticalOptions="Center" LineBreakMode="TailTruncation" />
+            <Border Grid.Column="1" StrokeShape="RoundRectangle 8" StrokeThickness="0"
+                    BackgroundColor="{StaticResource DarkSlate}" HeightRequest="32">
+                <Button Text="{Binding TextoToggle}" Command="{Binding ToggleVistaCommand}"
+                        FontSize="13" BackgroundColor="Transparent" TextColor="{StaticResource NeonBlue}"
+                        Padding="8,0" />
+            </Border>
+            <Border Grid.Column="2" StrokeShape="RoundRectangle 8" StrokeThickness="0"
+                    BackgroundColor="{StaticResource NeonBlue}" HeightRequest="32">
+                <Button Text="Sinc. ahora" Command="{Binding SincronizarAhoraCommand}"
+                        IsEnabled="{Binding IsBusy, Converter={StaticResource BoolInvert}}"
+                        FontSize="11" BackgroundColor="Transparent" TextColor="#FFFFFF"
+                        Padding="14,0" />
+            </Border>
+        </Grid>
+
+        <!-- Lista -->
+        <CollectionView Grid.Row="2" x:Name="DocsCollection" ItemsSource="{Binding Documentos}" IsGrouped="False"
+                        ItemsLayout="VerticalGrid, 3"
+                        BackgroundColor="Transparent" Margin="0,8,0,0">
+
+            <CollectionView.EmptyView>
+                <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="14" Padding="32">
+                    <Border Stroke="{StaticResource CardBorder}" StrokeThickness="1" StrokeShape="RoundRectangle 24"
+                            BackgroundColor="{StaticResource CardBackground}" HeightRequest="80" WidthRequest="80"
+                            HorizontalOptions="Center">
+                        <Label Text="📁" FontSize="38" HorizontalTextAlignment="Center"
+                               VerticalTextAlignment="Center" />
+                    </Border>
+                    <Label Text="No hay documentos" FontSize="17" FontAttributes="Bold"
+                           TextColor="{StaticResource LightGrey}" HorizontalTextAlignment="Center" />
+                    <Label Text="Los manuales sincronizados aparecerán aquí"
+                           FontSize="13" TextColor="{StaticResource MidGrey}" HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+        </CollectionView>
+
+    </Grid>
+</ContentPage>

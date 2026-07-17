@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:DocuMaint.Maui.ViewModels"
+    xmlns:conv="clr-namespace:DocuMaint.Maui.Converters"
+    x:Class="DocuMaint.Maui.Views.LoginPage"
+    x:DataType="vm:LoginViewModel"
+    Title="Lumina"
+    Shell.NavBarIsVisible="False"
+    BackgroundColor="{StaticResource DeepNavy}">
+
+    <ContentPage.Resources>
+        <conv:BoolInvertConverter x:Key="BoolInvert" />
+        <conv:IsNotNullOrEmptyConverter x:Key="IsNotNullOrEmpty" />
+    </ContentPage.Resources>
+
+    <ScrollView>
+        <VerticalStackLayout Spacing="28" Padding="28" VerticalOptions="Center" MaximumWidthRequest="420">
+
+            <VerticalStackLayout Spacing="10" HorizontalOptions="Center">
+                <Border StrokeShape="RoundRectangle 20" StrokeThickness="0"
+                        BackgroundColor="{StaticResource NeonBlue}"
+                        HeightRequest="68" WidthRequest="68" HorizontalOptions="Center">
+                    <Border.Shadow>
+                        <Shadow Brush="{StaticResource NeonBlue}" Offset="0,6" Radius="20" Opacity="0.3" />
+                    </Border.Shadow>
+                    <Label Text="LM" FontSize="26" FontAttributes="Bold"
+                           TextColor="#FFFFFF" HorizontalTextAlignment="Center"
+                           VerticalTextAlignment="Center" />
+                </Border>
+                <Label Text="LUMINA" FontSize="26" FontAttributes="Bold"
+                       HorizontalTextAlignment="Center" TextColor="{StaticResource NeonBlue}"
+                       CharacterSpacing="5" />
+                <Label Text="Chat inteligente con tus manuales técnicos"
+                       FontSize="13" HorizontalTextAlignment="Center"
+                       TextColor="{StaticResource MidGrey}" />
+            </VerticalStackLayout>
+
+            <Border StrokeShape="RoundRectangle 20" Stroke="{StaticResource CardBorder}"
+                    StrokeThickness="1" BackgroundColor="{StaticResource CardBackground}"
+                    Padding="24,20">
+                <Border.Shadow>
+                    <Shadow Brush="{StaticResource CardBorder}" Offset="0,4" Radius="16" Opacity="0.15" />
+                </Border.Shadow>
+                <VerticalStackLayout Spacing="18">
+                    <Label Text="Iniciar Sesión" FontSize="20" FontAttributes="Bold"
+                           TextColor="{StaticResource OpticalWhite}" />
+
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Email" FontSize="12" FontAttributes="Bold"
+                               TextColor="{StaticResource NeonBlue}" CharacterSpacing="0.5" />
+                        <Border StrokeShape="RoundRectangle 14" Stroke="{StaticResource CardBorder}"
+                                StrokeThickness="1" BackgroundColor="{StaticResource DeepNavy}" Padding="6,2">
+                            <Entry Text="{Binding Email}" Placeholder="admin@minera.com" Keyboard="Email" />
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Contraseña" FontSize="12" FontAttributes="Bold"
+                               TextColor="{StaticResource NeonBlue}" CharacterSpacing="0.5" />
+                        <Border StrokeShape="RoundRectangle 14" Stroke="{StaticResource CardBorder}"
+                                StrokeThickness="1" BackgroundColor="{StaticResource DeepNavy}" Padding="6,2">
+                            <Entry Text="{Binding Password}" Placeholder="••••••••" IsPassword="True"
+                                   ReturnType="Done" ReturnCommand="{Binding LoginCommand}" />
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <Border IsVisible="{Binding ErrorMessage, Converter={StaticResource IsNotNullOrEmpty}}"
+                            StrokeShape="RoundRectangle 14" Stroke="{StaticResource ErrorBorder}"
+                            StrokeThickness="1" BackgroundColor="{StaticResource ErrorBackground}"
+                            Padding="14,10">
+                        <Label Text="{Binding ErrorMessage}" TextColor="{StaticResource ErrorText}"
+                               FontSize="13" HorizontalTextAlignment="Center" />
+                    </Border>
+
+                    <Button Text="Iniciar Sesión" Command="{Binding LoginCommand}"
+                            IsEnabled="{Binding IsBusy, Converter={StaticResource BoolInvert}}"
+                            HeightRequest="52" FontSize="16" TextColor="#FFFFFF" />
+
+                    <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
+                                       HeightRequest="24" Color="{StaticResource NeonBlue}" />
+                </VerticalStackLayout>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:DocuMaint.Maui.ViewModels.Admin" x:Class="DocuMaint.Maui.Views.Admin.ParametrosView"
+    x:DataType="vm:ParametrosViewModel"
+    Title="Parámetros"
+    Shell.NavBarIsVisible="True"
+    BackgroundColor="{StaticResource DeepNavy}">
+
+    <!-- ═══ ROOT GRID ═══ -->
+    <Grid RowDefinitions="Auto,Auto,Auto,*" Padding="16,48,16,16" RowSpacing="16">
+
+        <!-- ═══ HEADER ═══ -->
+        <VerticalStackLayout Grid.Row="0" Spacing="4">
+            <Label Text="Parámetros del Sistema" FontSize="24"
+                   FontAttributes="Bold" TextColor="{StaticResource OpticalWhite}" />
+            <Label Text="Gestione la taxonomía de la faena" FontSize="14"
+                   TextColor="{StaticResource LightGrey}" />
+        </VerticalStackLayout>
+
+        <!-- ═══ SEGMENTED CONTROL ═══ -->
+        <Grid Grid.Row="1" ColumnDefinitions="*,*,*" ColumnSpacing="8" HeightRequest="48">
+            <Border Grid.Column="0" StrokeShape="RoundRectangle 12" StrokeThickness="0"
+                    BackgroundColor="{Binding ColorEquipos}">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding SeleccionarTabCommand}"
+                                          CommandParameter="equipos" />
+                </Border.GestureRecognizers>
+                <Label Text="Equipos" FontSize="14" FontAttributes="Bold"
+                       TextColor="{Binding TextoEquipos}"
+                       HorizontalTextAlignment="Center" VerticalTextAlignment="Center" />
+            </Border>
+            <Border Grid.Column="1" StrokeShape="RoundRectangle 12" StrokeThickness="0"
+                    BackgroundColor="{Binding ColorComponentes}">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding SeleccionarTabCommand}"
+                                          CommandParameter="componentes" />
+                </Border.GestureRecognizers>
+                <Label Text="Componentes" FontSize="14" FontAttributes="Bold"
+                       TextColor="{Binding TextoComponentes}"
+                       HorizontalTextAlignment="Center" VerticalTextAlignment="Center" />
+            </Border>
+            <Border Grid.Column="2" StrokeShape="RoundRectangle 12" StrokeThickness="0"
+                    BackgroundColor="{Binding ColorSistemas}">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding SeleccionarTabCommand}"
+                                          CommandParameter="sistemas" />
+                </Border.GestureRecognizers>
+                <Label Text="Sistemas" FontSize="14" FontAttributes="Bold"
+                       TextColor="{Binding TextoSistemas}"
+                       HorizontalTextAlignment="Center" VerticalTextAlignment="Center" />
+            </Border>
+        </Grid>
+
+        <!-- ═══ FORMULARIO RÁPIDO ═══ -->
+        <Border Grid.Row="2" Padding="16" StrokeShape="RoundRectangle 16"
+                Stroke="{StaticResource CardBorder}" StrokeThickness="1"
+                BackgroundColor="{StaticResource CardBackground}">
+            <Border.Shadow>
+                <Shadow Brush="{StaticResource GlimmerYellow}" Offset="0,2" Radius="12" Opacity="0.06" />
+            </Border.Shadow>
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                <Border Grid.Column="0" StrokeShape="RoundRectangle 8"
+                        Stroke="{StaticResource CardBorder}" StrokeThickness="1"
+                        BackgroundColor="{StaticResource DarkSlate}" Padding="4,0"
+                        IsVisible="{Binding MostrarPickerEquipo}">
+                    <Picker Title="Equipo" ItemsSource="{Binding EquiposPicker}"
+                            SelectedItem="{Binding EquipoPickerSeleccionado}"
+                            ItemDisplayBinding="{Binding Codigo}" FontSize="14"
+                            TextColor="{StaticResource OpticalWhite}"
+                            TitleColor="{StaticResource MidGrey}"
+                            BackgroundColor="Transparent" WidthRequest="130" />
+                </Border>
+                <Entry Text="{Binding NuevoNombre}"
+                                   Placeholder="{Binding PlaceholderTexto}"
+                                   TextColor="{StaticResource OpticalWhite}"
+                                   PlaceholderColor="{StaticResource MidGrey}" />
+                <Button Grid.Column="2" Text="+ Agregar"
+                                Command="{Binding AgregarCommand}"
+                                BackgroundColor="{StaticResource NeonBlue}"
+                                TextColor="{StaticResource OpticalWhite}"
+                                HeightRequest="44" FontSize="14" FontAttributes="Bold" />
+            </Grid>
+        </Border>
+
+        <!-- ═══ LISTA ═══ -->
+        <CollectionView Grid.Row="3" ItemsSource="{Binding Items}"
+                        Margin="0,4,0,0">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:ParametroItem">
+                    <Border Margin="0,4" Padding="14,12"
+                            StrokeShape="RoundRectangle 8"
+                            Stroke="{StaticResource CardBorder}" StrokeThickness="1"
+                            BackgroundColor="{StaticResource CardBackground}">
+                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
+                            <VerticalStackLayout Grid.Column="0" Spacing="2"
+                                                 VerticalOptions="Center">
+                                <Label Text="{Binding Nombre}" FontSize="15"
+                                       FontAttributes="Bold"
+                                       TextColor="{StaticResource OpticalWhite}" />
+                                <Label Text="{Binding Descripcion}" FontSize="12"
+                                       TextColor="{StaticResource LightGrey}"
+                                       LineBreakMode="TailTruncation" />
+                            </VerticalStackLayout>
+                            <Border Grid.Column="1" StrokeShape="RoundRectangle 24"
+                                    StrokeThickness="0" BackgroundColor="#d0e1fb"
+                                    Padding="12,4" VerticalOptions="Center">
+                                <Label Text="Activo" FontSize="11"
+                                       FontAttributes="Bold" TextColor="#003ec7" />
+                            </Border>
+                            <Label Grid.Column="2" Text="✕" FontSize="16"
+                                   TextColor="{StaticResource ErrorText}"
+                                   VerticalTextAlignment="Center">
+                                <Label.GestureRecognizers>
+                                    <TapGestureRecognizer
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ParametrosViewModel}}, Path=EliminarCommand}"
+                                        CommandParameter="{Binding .}" />
+                                </Label.GestureRecognizers>
+                            </Label>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+            <CollectionView.EmptyView>
+                <VerticalStackLayout HorizontalOptions="Center" Padding="0,40">
+                    <Label Text="Sin elementos" FontSize="15"
+                           TextColor="{StaticResource MidGrey}"
+                           HorizontalTextAlignment="Center" />
+                    <Label Text="Use el formulario superior para agregar" FontSize="12"
+                           TextColor="{StaticResource MidGrey}"
+                           HorizontalTextAlignment="Center" Margin="0,4,0,0" />
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+        </CollectionView>
+
+    </Grid>
+</ContentPage>

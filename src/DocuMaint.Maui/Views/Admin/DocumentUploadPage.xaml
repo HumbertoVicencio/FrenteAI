@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:DocuMaint.Maui.ViewModels.Admin"
+    xmlns:dto="clr-namespace:DocuMaint.Maui.DTOs"
+    xmlns:conv="clr-namespace:DocuMaint.Maui.Converters" x:Class="DocuMaint.Maui.Views.Admin.DocumentUploadPage"
+    x:DataType="vm:DocumentUploadViewModel"
+    Title="Subir Documento"
+    BackgroundColor="{StaticResource DeepNavy}">
+
+    <ContentPage.Resources>
+        <conv:BoolInvertConverter x:Key="BoolInvert" />
+    </ContentPage.Resources>
+
+    <ScrollView BackgroundColor="Transparent">
+        <VerticalStackLayout Padding="16" Spacing="18">
+
+            <Label Text="Cargar nuevo manual técnico" FontSize="22" FontAttributes="Bold" TextColor="{StaticResource OpticalWhite}" />
+
+            <!-- Selección de archivo -->
+            <Border Stroke="{StaticResource CardBorder}" StrokeThickness="1" StrokeShape="RoundRectangle 14"
+                    BackgroundColor="{StaticResource DarkSlate}" Padding="20,16">
+                <VerticalStackLayout Spacing="8" HorizontalOptions="Center">
+                    <Border Stroke="{StaticResource CardBorder}" StrokeThickness="1" StrokeShape="RoundRectangle 16"
+                            BackgroundColor="{StaticResource CardBackground}" HeightRequest="56" WidthRequest="56"
+                            HorizontalOptions="Center">
+                        <Label Text="📎" FontSize="26" HorizontalTextAlignment="Center"
+                               VerticalTextAlignment="Center" />
+                    </Border>
+                    <Label Text="{Binding ArchivoSeleccionado}" FontSize="13"
+                           HorizontalTextAlignment="Center" TextColor="{StaticResource LightGrey}" />
+                    <Button Text="Seleccionar PDF" Command="{Binding SeleccionarArchivoCommand}"
+                                    BackgroundColor="{StaticResource NeonBlue}" TextColor="{StaticResource OpticalWhite}"
+                                    HeightRequest="40" FontSize="13" FontAttributes="Bold" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Título -->
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Título del documento" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource ElectricCyan}" />
+                <Entry Text="{Binding Titulo}" Placeholder="Ej: Manual de mantenimiento eléctrico"
+                                   TextColor="{StaticResource OpticalWhite}"
+                                   PlaceholderColor="{StaticResource MidGrey}" />
+            </VerticalStackLayout>
+
+            <!-- Categoría -->
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Categoría" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource ElectricCyan}" />
+                <Border Stroke="{StaticResource CardBorder}" StrokeThickness="1" StrokeShape="RoundRectangle 12"
+                        BackgroundColor="{StaticResource CardBackground}" Padding="4,0">
+                    <Picker Title="Seleccionar categoría" ItemsSource="{Binding Categorias}"
+                            SelectedItem="{Binding CategoriaSeleccionada}"
+                            ItemDisplayBinding="{Binding Nombre}" FontSize="15"
+                            TextColor="{StaticResource OpticalWhite}" TitleColor="{StaticResource MidGrey}" BackgroundColor="Transparent" />
+                </Border>
+            </VerticalStackLayout>
+
+            <!-- Equipo -->
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Equipo" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource ElectricCyan}" />
+                <Border Stroke="{StaticResource CardBorder}" StrokeThickness="1" StrokeShape="RoundRectangle 12"
+                        BackgroundColor="{StaticResource CardBackground}" Padding="4,0">
+                    <Picker Title="Seleccionar equipo" ItemsSource="{Binding Equipos}"
+                            SelectedItem="{Binding EquipoSeleccionado}"
+                            ItemDisplayBinding="{Binding Codigo}" FontSize="15"
+                            TextColor="{StaticResource OpticalWhite}" TitleColor="{StaticResource MidGrey}" BackgroundColor="Transparent" />
+                </Border>
+            </VerticalStackLayout>
+
+            <!-- Componentes -->
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Componentes asociados" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource ElectricCyan}" />
+                <Border Stroke="{StaticResource CardBorder}" StrokeThickness="1" StrokeShape="RoundRectangle 12"
+                        BackgroundColor="{StaticResource DarkSlate}" Padding="12">
+                    <VerticalStackLayout Spacing="10">
+                        <CollectionView ItemsSource="{Binding ComponentesSeleccionados}" HeightRequest="90"
+                                        BackgroundColor="Transparent">
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate x:DataType="dto:TaxonomyItemDto">
+                                    <HorizontalStackLayout Spacing="8" Padding="4">
+                                        <Border StrokeShape="RoundRectangle 6" StrokeThickness="0"
+                                                BackgroundColor="{StaticResource CardBackground}" Padding="8,4">
+                                            <Label Text="{Binding Codigo}" FontSize="13" TextColor="{StaticResource ElectricCyan}"
+                                                   FontAttributes="Bold" />
+                                        </Border>
+                                        <Label Text="{Binding Nombre}" FontSize="12" TextColor="{StaticResource LightGrey}"
+                                               VerticalOptions="Center" />
+                                        <Button Text="✕" FontSize="12" WidthRequest="32" HeightRequest="32"
+                                                BackgroundColor="Transparent" TextColor="{StaticResource ErrorText}" Padding="0"
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:DocumentUploadViewModel}}, Path=QuitarComponenteCommand}"
+                                                CommandParameter="{Binding .}" />
+                                    </HorizontalStackLayout>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                            <CollectionView.EmptyView>
+                                <Label Text="Ningún componente seleccionado" FontSize="13"
+                                       TextColor="{StaticResource MidGrey}" HorizontalTextAlignment="Center" Padding="6" />
+                            </CollectionView.EmptyView>
+                        </CollectionView>
+                        <Border Stroke="{StaticResource CardBorder}" StrokeThickness="1" StrokeShape="RoundRectangle 10"
+                                BackgroundColor="{StaticResource CardBackground}">
+                            <Picker Title="Agregar componente..." ItemsSource="{Binding Componentes}"
+                                    SelectedIndex="-1" ItemDisplayBinding="{Binding Codigo}" FontSize="14"
+                                    TextColor="{StaticResource OpticalWhite}" TitleColor="{StaticResource MidGrey}" BackgroundColor="Transparent"
+                                    SelectedIndexChanged="OnComponenteSelected" Padding="4,0" />
+                        </Border>
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+
+            <!-- Toggle Corporativo -->
+            <Border Stroke="{StaticResource CardBorder}" StrokeThickness="1" StrokeShape="RoundRectangle 14"
+                    BackgroundColor="{StaticResource CardBackground}" Padding="14">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                    <Switch Grid.Column="0" IsToggled="{Binding EsDocumentoCorporativo}" OnColor="{StaticResource ElectricCyan}" />
+                    <VerticalStackLayout Grid.Column="1" Spacing="2">
+                        <Label Text="¿Documento corporativo?" FontSize="15" FontAttributes="Bold" TextColor="{StaticResource OpticalWhite}" />
+                        <Label Text="Visible en todas las faenas de la empresa." FontSize="12"
+                               TextColor="{StaticResource MidGrey}" LineBreakMode="WordWrap" />
+                    </VerticalStackLayout>
+                </Grid>
+            </Border>
+
+            <!-- Botón subir -->
+            <Button Text="Subir Documento" Command="{Binding SubirDocumentoCommand}"
+                            IsEnabled="{Binding IsBusy, Converter={StaticResource BoolInvert}}"
+                            BackgroundColor="{StaticResource NeonBlue}" TextColor="{StaticResource OpticalWhite}"
+                            HeightRequest="54" FontSize="17" FontAttributes="Bold" />
+
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
+                               HeightRequest="28" Color="{StaticResource ElectricCyan}" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

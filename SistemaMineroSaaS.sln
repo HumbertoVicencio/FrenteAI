@@ -1,0 +1,55 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{02078441-636D-448F-93C0-D9AC79B42AFA}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DocuMaint.Domain", "src\DocuMaint.Domain\DocuMaint.Domain.csproj", "{D365DF6C-F0E9-4854-B90A-06D876BDBD2A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DocuMaint.Application", "src\DocuMaint.Application\DocuMaint.Application.csproj", "{AD37404F-70A8-4E1B-929D-FAA803F07599}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DocuMaint.Infrastructure", "src\DocuMaint.Infrastructure\DocuMaint.Infrastructure.csproj", "{CE4C51E2-FC2D-4F70-8B33-BF726D0ACF68}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DocuMaint.WebAPI", "src\DocuMaint.WebAPI\DocuMaint.WebAPI.csproj", "{C3CDC513-CEA6-4B3D-AFCB-6C680654E18A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DocuMaint.Maui", "src\DocuMaint.Maui\DocuMaint.Maui.csproj", "{770021C4-AB42-44B8-8AFF-2650334C1D2D}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{D365DF6C-F0E9-4854-B90A-06D876BDBD2A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D365DF6C-F0E9-4854-B90A-06D876BDBD2A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D365DF6C-F0E9-4854-B90A-06D876BDBD2A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D365DF6C-F0E9-4854-B90A-06D876BDBD2A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{AD37404F-70A8-4E1B-929D-FAA803F07599}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{AD37404F-70A8-4E1B-929D-FAA803F07599}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{AD37404F-70A8-4E1B-929D-FAA803F07599}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{AD37404F-70A8-4E1B-929D-FAA803F07599}.Release|Any CPU.Build.0 = Release|Any CPU
+		{CE4C51E2-FC2D-4F70-8B33-BF726D0ACF68}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CE4C51E2-FC2D-4F70-8B33-BF726D0ACF68}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CE4C51E2-FC2D-4F70-8B33-BF726D0ACF68}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CE4C51E2-FC2D-4F70-8B33-BF726D0ACF68}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C3CDC513-CEA6-4B3D-AFCB-6C680654E18A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C3CDC513-CEA6-4B3D-AFCB-6C680654E18A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C3CDC513-CEA6-4B3D-AFCB-6C680654E18A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C3CDC513-CEA6-4B3D-AFCB-6C680654E18A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{770021C4-AB42-44B8-8AFF-2650334C1D2D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{770021C4-AB42-44B8-8AFF-2650334C1D2D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{770021C4-AB42-44B8-8AFF-2650334C1D2D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{770021C4-AB42-44B8-8AFF-2650334C1D2D}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{D365DF6C-F0E9-4854-B90A-06D876BDBD2A} = {02078441-636D-448F-93C0-D9AC79B42AFA}
+		{AD37404F-70A8-4E1B-929D-FAA803F07599} = {02078441-636D-448F-93C0-D9AC79B42AFA}
+		{CE4C51E2-FC2D-4F70-8B33-BF726D0ACF68} = {02078441-636D-448F-93C0-D9AC79B42AFA}
+		{C3CDC513-CEA6-4B3D-AFCB-6C680654E18A} = {02078441-636D-448F-93C0-D9AC79B42AFA}
+		{770021C4-AB42-44B8-8AFF-2650334C1D2D} = {02078441-636D-448F-93C0-D9AC79B42AFA}
+	EndGlobalSection
+EndGlobal

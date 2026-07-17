@@ -1,0 +1,388 @@
+{
+  "format": 1,
+  "restore": {
+    "C:\\Users\\humbe\\OneDrive\\Escritorio\\Proyectos documentos\\src\\DocuMaint.WebAPI\\DocuMaint.WebAPI.csproj": {}
+  },
+  "projects": {
+    "C:\\Users\\humbe\\OneDrive\\Escritorio\\Proyectos documentos\\src\\DocuMaint.Application\\DocuMaint.Application.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "C:\\Users\\humbe\\OneDrive\\Escritorio\\Proyectos documentos\\src\\DocuMaint.Application\\DocuMaint.Application.csproj",
+        "projectName": "DocuMaint.Application",
+        "projectPath": "C:\\Users\\humbe\\OneDrive\\Escritorio\\Proyectos documentos\\src\\DocuMaint.Application\\DocuMaint.Application.csproj",
+        "packagesPath": "C:\\Users\\humbe\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\humbe\\OneDrive\\Escritorio\\Proyectos documentos\\src\\DocuMaint.Application\\obj\\",
+        "projectStyle": "PackageReference",
+        "fallbackFolders": [
+          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
+        ],
+        "configFilePaths": [
+          "C:\\Users\\humbe\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+        ],
+        "originalTargetFrameworks": [
+          "net8.0"
+        ],
+        "sources": {
+          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+          "C:\\Program Files\\dotnet\\library-packs": {},
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net8.0": {
+            "framework": "net8.0",
+            "targetAlias": "net8.0",
+            "projectReferences": {
+              "C:\\Users\\humbe\\OneDrive\\Escritorio\\Proyectos documentos\\src\\DocuMaint.Domain\\DocuMaint.Domain.csproj": {
+                "projectPath": "C:\\Users\\humbe\\OneDrive\\Escritorio\\Proyectos documentos\\src\\DocuMaint.Domain\\DocuMaint.Domain.csproj"
+              }
+            }
+          }
+        },
+        "warningProperties": {
+          "noWarn": [
+            "NU1903"
+          ],
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        },
+        "SdkAnalysisLevel": "10.0.300"
+      },
+      "frameworks": {
+        "net8.0": {
+          "framework": "net8.0",
+          "targetAlias": "net8.0",
+          "dependencies": {
+            "AutoMapper": {
+              "target": "Package",
+              "version": "[14.*, )"
+            },
+            "FluentValidation.DependencyInjectionExtensions": {
+              "target": "Package",
+              "version": "[11.*, )"
+            },
+            "Microsoft.Extensions.Logging.Abstractions": {
+              "target": "Package",
+              "version": "[8.0.*, )"
+            }
+          },
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.302/PortableRuntimeIdentifierGraph.json"
+        }
+      }
+    },
+    "C:\\Users\\humbe\\OneDrive\\Escritorio\\Proyectos documentos\\src\\DocuMaint.Domain\\DocuMaint.Domain.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "C:\\Users\\humbe\\OneDrive\\Escritorio\\Proyectos documentos\\src\\DocuMaint.Domain\\DocuMaint.Domain.csproj",
+        "projectName": "DocuMaint.Domain",
+        "projectPath": "C:\\Users\\humbe\\OneDrive\\Escritorio\\Proyectos documentos\\src\\DocuMaint.Domain\\DocuMaint.Domain.csproj",
+        "packagesPath": "C:\\Users\\humbe\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\humbe\\OneDrive\\Escritorio\\Proyectos documentos\\src\\DocuMaint.Domain\\obj\\",
+        "projectStyle": "PackageReference",
+        "fallbackFolders": [
+          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
+        ],
+        "configFilePaths": [
+          "C:\\Users\\humbe\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+        ],
+        "originalTargetFrameworks": [
+          "net8.0"
+        ],
+        "sources": {
+          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+          "C:\\Program Files\\dotnet\\library-packs": {},
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net8.0": {
+            "framework": "net8.0",
+            "targetAlias": "net8.0",
+            "projectReferences": {}
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        },
+        "SdkAnalysisLevel": "10.0.300"
+      },
+      "frameworks": {
+        "net8.0": {
+          "framework": "net8.0",
+          "targetAlias": "net8.0",
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.302/PortableRuntimeIdentifierGraph.json"
+        }
+      }
+    },
+    "C:\\Users\\humbe\\OneDrive\\Escritorio\\Proyectos documentos\\src\\DocuMaint.Infrastructure\\DocuMaint.Infrastructure.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "C:\\Users\\humbe\\OneDrive\\Escritorio\\Proyectos documentos\\src\\DocuMaint.Infrastructure\\DocuMaint.Infrastructure.csproj",
+        "projectName": "DocuMaint.Infrastructure",
+        "projectPath": "C:\\Users\\humbe\\OneDrive\\Escritorio\\Proyectos documentos\\src\\DocuMaint.Infrastructure\\DocuMaint.Infrastructure.csproj",
+        "packagesPath": "C:\\Users\\humbe\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\humbe\\OneDrive\\Escritorio\\Proyectos documentos\\src\\DocuMaint.Infrastructure\\obj\\",
+        "projectStyle": "PackageReference",
+        "fallbackFolders": [
+          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
+        ],
+        "configFilePaths": [
+          "C:\\Users\\humbe\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+        ],
+        "originalTargetFrameworks": [
+          "net8.0"
+        ],
+        "sources": {
+          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+          "C:\\Program Files\\dotnet\\library-packs": {},
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net8.0": {
+            "framework": "net8.0",
+            "targetAlias": "net8.0",
+            "projectReferences": {
+              "C:\\Users\\humbe\\OneDrive\\Escritorio\\Proyectos documentos\\src\\DocuMaint.Application\\DocuMaint.Application.csproj": {
+                "projectPath": "C:\\Users\\humbe\\OneDrive\\Escritorio\\Proyectos documentos\\src\\DocuMaint.Application\\DocuMaint.Application.csproj"
+              },
+              "C:\\Users\\humbe\\OneDrive\\Escritorio\\Proyectos documentos\\src\\DocuMaint.Domain\\DocuMaint.Domain.csproj": {
+                "projectPath": "C:\\Users\\humbe\\OneDrive\\Escritorio\\Proyectos documentos\\src\\DocuMaint.Domain\\DocuMaint.Domain.csproj"
+              }
+            }
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        },
+        "SdkAnalysisLevel": "10.0.300"
+      },
+      "frameworks": {
+        "net8.0": {
+          "framework": "net8.0",
+          "targetAlias": "net8.0",
+          "dependencies": {
+            "AWSSDK.SimpleEmail": {
+              "target": "Package",
+              "version": "[3.*, )"
+            },
+            "MailKit": {
+              "target": "Package",
+              "version": "[4.*, )"
+            },
+            "Microsoft.AspNetCore.Authentication.JwtBearer": {
+              "target": "Package",
+              "version": "[8.0.*, )"
+            },
+            "Microsoft.EntityFrameworkCore": {
+              "target": "Package",
+              "version": "[8.0.*, )"
+            },
+            "Microsoft.EntityFrameworkCore.Design": {
+              "include": "Runtime, Build, Native, ContentFiles, Analyzers, BuildTransitive",
+              "suppressParent": "All",
+              "target": "Package",
+              "version": "[8.0.*, )"
+            },
+            "Microsoft.EntityFrameworkCore.SqlServer": {
+              "target": "Package",
+              "version": "[8.0.*, )"
+            },
+            "OpenAI": {
+              "target": "Package",
+              "version": "[2.*, )"
+            },
+            "Pinecone.NET": {
+              "target": "Package",
+              "version": "[2.*, )"
+            },
+            "Polly.Core": {
+              "target": "Package",
+              "version": "[8.*, )"
+            },
+            "System.Threading.Channels": {
+              "target": "Package",
+              "version": "[8.0.*, )"
+            },
+            "UglyToad.PdfPig": {
+              "target": "Package",
+              "version": "[1.7.0-custom-5, )"
+            }
+          },
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "frameworkReferences": {
+            "Microsoft.AspNetCore.App": {
+              "privateAssets": "none"
+            },
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.302/PortableRuntimeIdentifierGraph.json"
+        }
+      }
+    },
+    "C:\\Users\\humbe\\OneDrive\\Escritorio\\Proyectos documentos\\src\\DocuMaint.WebAPI\\DocuMaint.WebAPI.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "C:\\Users\\humbe\\OneDrive\\Escritorio\\Proyectos documentos\\src\\DocuMaint.WebAPI\\DocuMaint.WebAPI.csproj",
+        "projectName": "DocuMaint.WebAPI",
+        "projectPath": "C:\\Users\\humbe\\OneDrive\\Escritorio\\Proyectos documentos\\src\\DocuMaint.WebAPI\\DocuMaint.WebAPI.csproj",
+        "packagesPath": "C:\\Users\\humbe\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\humbe\\OneDrive\\Escritorio\\Proyectos documentos\\src\\DocuMaint.WebAPI\\obj\\",
+        "projectStyle": "PackageReference",
+        "fallbackFolders": [
+          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
+        ],
+        "configFilePaths": [
+          "C:\\Users\\humbe\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+        ],
+        "originalTargetFrameworks": [
+          "net8.0"
+        ],
+        "sources": {
+          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+          "C:\\Program Files\\dotnet\\library-packs": {},
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net8.0": {
+            "framework": "net8.0",
+            "targetAlias": "net8.0",
+            "projectReferences": {
+              "C:\\Users\\humbe\\OneDrive\\Escritorio\\Proyectos documentos\\src\\DocuMaint.Application\\DocuMaint.Application.csproj": {
+                "projectPath": "C:\\Users\\humbe\\OneDrive\\Escritorio\\Proyectos documentos\\src\\DocuMaint.Application\\DocuMaint.Application.csproj"
+              },
+              "C:\\Users\\humbe\\OneDrive\\Escritorio\\Proyectos documentos\\src\\DocuMaint.Domain\\DocuMaint.Domain.csproj": {
+                "projectPath": "C:\\Users\\humbe\\OneDrive\\Escritorio\\Proyectos documentos\\src\\DocuMaint.Domain\\DocuMaint.Domain.csproj"
+              },
+              "C:\\Users\\humbe\\OneDrive\\Escritorio\\Proyectos documentos\\src\\DocuMaint.Infrastructure\\DocuMaint.Infrastructure.csproj": {
+                "projectPath": "C:\\Users\\humbe\\OneDrive\\Escritorio\\Proyectos documentos\\src\\DocuMaint.Infrastructure\\DocuMaint.Infrastructure.csproj"
+              }
+            }
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        },
+        "SdkAnalysisLevel": "10.0.300"
+      },
+      "frameworks": {
+        "net8.0": {
+          "framework": "net8.0",
+          "targetAlias": "net8.0",
+          "dependencies": {
+            "FluentValidation.AspNetCore": {
+              "target": "Package",
+              "version": "[11.*, )"
+            },
+            "Microsoft.EntityFrameworkCore.Design": {
+              "include": "Runtime, Build, Native, ContentFiles, Analyzers, BuildTransitive",
+              "suppressParent": "All",
+              "target": "Package",
+              "version": "[8.0.*, )"
+            },
+            "Swashbuckle.AspNetCore": {
+              "target": "Package",
+              "version": "[6.*, )"
+            }
+          },
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "frameworkReferences": {
+            "Microsoft.AspNetCore.App": {
+              "privateAssets": "none"
+            },
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.302/PortableRuntimeIdentifierGraph.json"
+        }
+      }
+    }
+  }
+}
