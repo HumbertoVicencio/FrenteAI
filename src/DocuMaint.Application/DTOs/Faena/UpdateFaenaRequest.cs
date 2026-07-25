@@ -1,7 +1,7 @@
 namespace DocuMaint.Application.DTOs.Faena;
 
-public class UpdateFaenaRequest
+public record UpdateFaenaRequest
 {
-    public string Nombre { get; init; } = null!;
-    public string? Ubicacion { get; init; }
+    public string Name { get; init; } = null!;
+    public string? Location { get; init; }
 }

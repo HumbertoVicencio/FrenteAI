@@ -19,6 +19,12 @@ public class FaenasController : BaseController
     [HttpGet]
     public async Task<ActionResult<List<FaenaDto>>> GetAll([FromQuery] Guid empresaId, CancellationToken ct)
     {
+        // Un AdminEmpresa solo puede ver las faenas de su propia empresa; SysAdmin no tiene esa
+        // restricción (administra todas). Sin este chequeo, un AdminEmpresa podía pedir las
+        // faenas de cualquier otra empresa con solo cambiar el query param.
+        if (!User.IsInRole("SysAdmin") && empresaId != GetEmpresaId())
+            return Forbid();
+
         return Ok(await _admin.GetFaenasAsync(empresaId, ct));
     }
 
@@ -46,5 +52,11 @@ public class FaenasController : BaseController
     {
         await _admin.DeleteFaenaAsync(id, GetUsuarioId(), ct);
         return NoContent();
+    }
+
+    [HttpPost("{id:guid}/activar")]
+    public async Task<ActionResult<FaenaDto>> Activate(Guid id, CancellationToken ct)
+    {
+        return Ok(await _admin.ActivarFaenaAsync(id, GetUsuarioId(), ct));
     }
 }

@@ -12,15 +12,15 @@ public class InvitarUsuarioValidator : AbstractValidator<InvitarUsuarioRequestDt
             .EmailAddress().WithMessage("El formato del email no es válido.")
             .MaximumLength(ValidationConstants.Usuario.EmailMax);
 
-        RuleFor(x => x.NombreCompleto)
+        RuleFor(x => x.FullName)
             .NotEmpty().WithMessage("El nombre es obligatorio.")
             .MinimumLength(ValidationConstants.Usuario.NombreMin)
             .MaximumLength(ValidationConstants.Usuario.NombreMax);
 
-        RuleFor(x => x.FaenaId)
+        RuleFor(x => x.SiteId)
             .NotEmpty().WithMessage("La faena es obligatoria.");
 
-        RuleFor(x => x.Rol)
+        RuleFor(x => x.Role)
             .IsInEnum().WithMessage("El rol seleccionado no es válido.");
     }
 }

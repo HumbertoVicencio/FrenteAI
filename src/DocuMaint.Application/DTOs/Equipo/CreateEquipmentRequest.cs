@@ -1,8 +1,8 @@
 namespace DocuMaint.Application.DTOs.Equipo;
 
-public class CreateEquipmentRequest
+public record CreateEquipmentRequest
 {
-    public string Codigo { get; init; } = null!;
-    public string Nombre { get; init; } = null!;
-    public string? Ubicacion { get; init; }
+    public string Code { get; init; } = null!;
+    public string Name { get; init; } = null!;
+    public string? Location { get; init; }
 }

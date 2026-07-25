@@ -47,4 +47,10 @@ public class EmpresasController : BaseController
         await _admin.DeleteEmpresaAsync(id, GetUsuarioId(), ct);
         return NoContent();
     }
+
+    [HttpPost("{id:guid}/activar")]
+    public async Task<ActionResult<EmpresaDto>> Activate(Guid id, CancellationToken ct)
+    {
+        return Ok(await _admin.ActivarEmpresaAsync(id, GetUsuarioId(), ct));
+    }
 }

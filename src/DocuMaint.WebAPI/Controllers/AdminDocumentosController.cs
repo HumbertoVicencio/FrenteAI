@@ -26,14 +26,14 @@ public class AdminDocumentosController : BaseController
     [HttpPost("{id:guid}/obsoletizar")]
     public async Task<IActionResult> MarcarObsoleto(Guid id, CancellationToken ct)
     {
-        await _documentService.MarcarRagComoObsoletoAsync(id, ct);
+        await _documentService.MarcarRagComoObsoletoAsync(id, GetUsuarioId(), ct);
         return Ok(new { mensaje = $"Documento {id} marcado como obsoleto en RAG." });
     }
 
     [HttpPost("{id:guid}/reactivar")]
     public async Task<IActionResult> Reactivar(Guid id, CancellationToken ct)
     {
-        await _documentService.ReactivarRagAsync(id, ct);
+        await _documentService.ReactivarRagAsync(id, GetUsuarioId(), ct);
         return Ok(new { mensaje = $"Documento {id} reactivado en RAG." });
     }
 }

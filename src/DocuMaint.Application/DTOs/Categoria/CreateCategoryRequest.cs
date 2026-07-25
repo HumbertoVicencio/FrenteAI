@@ -1,7 +1,7 @@
 namespace DocuMaint.Application.DTOs.Categoria;
 
-public class CreateCategoryRequest
+public record CreateCategoryRequest
 {
-    public string Nombre { get; init; } = null!;
-    public string? Descripcion { get; init; }
+    public string Name { get; init; } = null!;
+    public string? Description { get; init; }
 }

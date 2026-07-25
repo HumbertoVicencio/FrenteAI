@@ -7,7 +7,7 @@ public class ChangePasswordValidator : AbstractValidator<ChangePasswordRequestDt
 {
     public ChangePasswordValidator()
     {
-        RuleFor(x => x.NuevaPassword)
+        RuleFor(x => x.NewPassword)
             .NotEmpty().WithMessage("La nueva contraseña es obligatoria.")
             .MinimumLength(ValidationConstants.Usuario.PasswordMin)
             .MaximumLength(ValidationConstants.Usuario.PasswordMax);

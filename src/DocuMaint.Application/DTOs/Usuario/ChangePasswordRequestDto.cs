@@ -1,6 +1,6 @@
 namespace DocuMaint.Application.DTOs.Usuario;
 
-public class ChangePasswordRequestDto
+public record ChangePasswordRequestDto
 {
-    public string NuevaPassword { get; set; } = null!;
+    public string NewPassword { get; init; } = null!;
 }

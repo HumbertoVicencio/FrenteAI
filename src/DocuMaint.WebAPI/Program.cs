@@ -5,7 +5,7 @@ using Amazon.Runtime;
 using Amazon.SimpleEmail;
 using DocuMaint.Application.Interfaces;
 using DocuMaint.Application.Services;
-using DocuMaint.Application.Users;
+
 using DocuMaint.Application.Validators;
 using DocuMaint.Domain.Interfaces;
 using DocuMaint.Infrastructure.Auth;
@@ -117,11 +117,12 @@ builder.Services.AddHttpClient("Pinecone", (sp, client) =>
 builder.Services.AddAutoMapper(typeof(DocuMaint.Application.Mapping.DocuMaintProfile));
 
 // ─── Ingestion Channel (Singleton, productor-consumidor) ──────────
+builder.Services.Configure<DocuMaint.Application.Options.IngestionChannelOptions>(
+    builder.Configuration.GetSection(DocuMaint.Application.Options.IngestionChannelOptions.SectionName));
 builder.Services.AddSingleton<IDocumentIngestionChannel, DocumentIngestionChannel>();
 
 // ─── Application Services ─────────────────────────────────────────
 builder.Services.AddScoped<IUserService, UserService>();
-builder.Services.AddScoped<UserService>();
 builder.Services.AddScoped<ITaxonomyService, TaxonomyService>();
 builder.Services.AddScoped<IDocumentService, DocumentService>();
 builder.Services.AddScoped<IAdminService, AdminService>();
@@ -143,7 +144,7 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
-    c.SwaggerDoc("v1", new OpenApiInfo { Title = "Lumina API", Version = "v1" });
+    c.SwaggerDoc("v1", new OpenApiInfo { Title = "FrenteAI API", Version = "v1" });
 
     c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
@@ -191,6 +192,7 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+app.UseMiddleware<GlobalExceptionMiddleware>();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseMiddleware<TenantMiddleware>();

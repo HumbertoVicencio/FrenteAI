@@ -9,12 +9,12 @@ public class UpdateComponentValidator : AbstractValidator<UpdateComponentRequest
 {
     public UpdateComponentValidator()
     {
-        RuleFor(x => x.Codigo)
+        RuleFor(x => x.Code)
             .NotEmpty().WithMessage("El código es obligatorio.")
             .MinimumLength(ValidationConstants.Componente.CodigoMin)
             .MaximumLength(ValidationConstants.Componente.CodigoMax);
 
-        RuleFor(x => x.Nombre)
+        RuleFor(x => x.Name)
             .NotEmpty().WithMessage("El nombre es obligatorio.")
             .MinimumLength(ValidationConstants.Componente.NombreMin)
             .MaximumLength(ValidationConstants.Componente.NombreMax);

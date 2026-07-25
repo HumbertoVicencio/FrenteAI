@@ -42,6 +42,13 @@ public class DocumentosController : BaseController
         return Ok(await _documentService.GetByIdAsync(id, ct));
     }
 
+    [HttpGet]
+    [Authorize]
+    public async Task<ActionResult<List<ApprovedDocumentDto>>> GetDocumentos([FromQuery] string? query, CancellationToken ct)
+    {
+        return Ok(await _documentService.BuscarDocumentosAprobadosAsync(query, ct));
+    }
+
     [HttpGet("pendientes")]
     [Authorize(Roles = "ValidadorDocumentos")]
     public async Task<ActionResult<List<PendingDocumentDto>>> GetPendientes(CancellationToken ct)
@@ -76,5 +83,18 @@ public class DocumentosController : BaseController
     {
         var stream = await _documentService.GetPdfStreamAsync(versionId, ct);
         return File(stream, "application/pdf");
+    }
+
+    /// <summary>
+    /// Descarga el PDF del documento original por su documentoId.
+    /// Devuelve la última versión aprobada. Utilizado por el cliente Android
+    /// cuando el LLM referencia un documento en la respuesta del chat.
+    /// </summary>
+    [HttpGet("{documentoId:guid}/pdf")]
+    [Authorize]
+    public async Task<IActionResult> DescargarPorDocumentoId(Guid documentoId, CancellationToken ct)
+    {
+        var stream = await _documentService.GetPdfStreamByDocumentoIdAsync(documentoId, ct);
+        return File(stream, "application/pdf", $"{documentoId}.pdf");
     }
 }

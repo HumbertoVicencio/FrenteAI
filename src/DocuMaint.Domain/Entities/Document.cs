@@ -45,13 +45,6 @@ public class Document : EntityBase
         UsuarioCreadorId = usuarioCreadorId;
     }
 
-    public DocumentVersion VersionActiva()
-    {
-        return Versiones
-            .Where(v => v.Estado == Enums.VersionStatus.Approved)
-            .MaxBy(v => v.NumeroVersion)!;
-    }
-
     public DocumentVersion? ObtenerVersionActiva()
     {
         return Versiones

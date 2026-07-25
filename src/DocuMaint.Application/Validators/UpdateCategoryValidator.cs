@@ -9,13 +9,13 @@ public class UpdateCategoryValidator : AbstractValidator<UpdateCategoryRequest>
 {
     public UpdateCategoryValidator()
     {
-        RuleFor(x => x.Nombre)
+        RuleFor(x => x.Name)
             .NotEmpty().WithMessage("El nombre es obligatorio.")
             .MinimumLength(ValidationConstants.Categoria.NombreMin)
             .MaximumLength(ValidationConstants.Categoria.NombreMax);
 
-        RuleFor(x => x.Descripcion)
+        RuleFor(x => x.Description)
             .MaximumLength(ValidationConstants.Categoria.DescripcionMax)
-            .When(x => x.Descripcion is not null);
+            .When(x => x.Description is not null);
     }
 }

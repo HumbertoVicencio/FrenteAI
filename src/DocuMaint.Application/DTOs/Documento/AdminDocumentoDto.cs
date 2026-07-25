@@ -1,14 +1,14 @@
 namespace DocuMaint.Application.DTOs.Documento;
 
-public class AdminDocumentoDto
+public record AdminDocumentoDto
 {
     public Guid Id { get; init; }
-    public string NombreArchivo { get; init; } = null!;
-    public string Titulo { get; init; } = null!;
-    public string EquipoNombre { get; init; } = null!;
-    public string ComponenteNombres { get; init; } = null!;
-    public DateTime FechaSubida { get; init; }
-    public string Estado { get; init; } = null!;
-    public int NumeroVersion { get; init; }
+    public string FileName { get; init; } = null!;
+    public string Title { get; init; } = null!;
+    public string EquipmentName { get; init; } = null!;
+    public string ComponentNames { get; init; } = null!;
+    public DateTime UploadDate { get; init; }
+    public string Status { get; init; } = null!;
+    public int VersionNumber { get; init; }
     public Guid VersionId { get; init; }
 }

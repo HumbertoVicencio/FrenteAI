@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using DocuMaint.Domain.Entities;
 using DocuMaint.Domain.Enums;
+using DocuMaint.Infrastructure.Auth;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -40,12 +41,12 @@ public static class DbSeeder
         var faena = new Faena(empresa.Id, "Faena Norte", "Región de Antofagasta, Chile", seedUserId);
         db.Faenas.Add(faena);
 
-        var passwordHash = HashPassword("Mineria2026!");
+        var passwordHash = PasswordHasher.Hash("Mineria2026!");
 
         var admin = new User(
             "admin@minera.com", "Administrador Minera",
-            passwordHash, UserRole.AdminDocumentos, empresa.Id, seedUserId, debeCambiarPassword: false);
-        admin.AsignarFaena(faena.Id, UserRole.AdminDocumentos, seedUserId);
+            passwordHash, UserRole.ValidadorDocumentos, empresa.Id, seedUserId, debeCambiarPassword: false);
+        admin.AsignarFaena(faena.Id, UserRole.ValidadorDocumentos, seedUserId);
         db.Usuarios.Add(admin);
 
         var tecnico = new User(
@@ -74,19 +75,7 @@ public static class DbSeeder
         db.Componentes.Add(componenteAY);
 
         await db.SaveChangesAsync(ct);
-
-        logger.LogInformation(
-            "Seed completado: Empresa={EmpresaId}, Faena={FaenaId}, Admin={AdminId}, Tecnico={TecnicoId}",
-            empresa.Id, faena.Id, admin.Id, tecnico.Id);
-    }
-
-    private static string HashPassword(string password)
-    {
-        var salt = RandomNumberGenerator.GetBytes(16);
-        var hash = Rfc2898DeriveBytes.Pbkdf2(password, salt, 100_000, HashAlgorithmName.SHA256, 32);
-        var result = new byte[16 + 32];
-        Array.Copy(salt, 0, result, 0, 16);
-        Array.Copy(hash, 0, result, 16, 32);
-        return Convert.ToBase64String(result);
+        
+        logger.LogInformation("Seed: siembra de datos completada exitosamente.");
     }
 }

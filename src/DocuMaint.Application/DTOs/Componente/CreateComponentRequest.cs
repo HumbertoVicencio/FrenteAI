@@ -1,8 +1,8 @@
 namespace DocuMaint.Application.DTOs.Componente;
 
-public class CreateComponentRequest
+public record CreateComponentRequest
 {
-    public Guid EquipoId { get; init; }
-    public string Codigo { get; init; } = null!;
-    public string Nombre { get; init; } = null!;
+    public Guid EquipmentId { get; init; }
+    public string Code { get; init; } = null!;
+    public string Name { get; init; } = null!;
 }

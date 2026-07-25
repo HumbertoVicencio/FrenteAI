@@ -1,8 +1,11 @@
 using System.Security.Cryptography;
 using System.Text;
+using AutoMapper;
+using AutoMapper.QueryableExtensions;
 using DocuMaint.Application.DTOs.Usuario;
 using DocuMaint.Application.Interfaces;
-using DocuMaint.Application.Users;
+using DocuMaint.Infrastructure.Auth;
+
 using DocuMaint.Domain.Entities;
 using DocuMaint.Domain.Enums;
 using DocuMaint.Infrastructure.Data;
@@ -15,24 +18,37 @@ public class UserService : IUserService
 {
     private readonly AppDbContext _db;
     private readonly IEmailService _emailService;
+    private readonly IMapper _mapper;
     private readonly ILogger<UserService> _logger;
 
     private const string Chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
     private static readonly char[] Specials = { '!', '@', '#', '$', '%' };
 
-    public UserService(AppDbContext db, IEmailService emailService, ILogger<UserService> logger)
+    public UserService(AppDbContext db, IEmailService emailService, IMapper mapper, ILogger<UserService> logger)
     {
         _db = db;
         _emailService = emailService;
+        _mapper = mapper;
         _logger = logger;
     }
 
     public async Task<InvitarUsuarioResultDto> InvitarUsuarioAsync(
-        InvitarUsuarioRequestDto request, Guid usuarioAdminId, Guid empresaId, CancellationToken ct = default)
+        InvitarUsuarioRequestDto request, Guid usuarioAdminId, Guid? empresaIdActor, CancellationToken ct = default)
     {
+        // empresaIdActor == null significa que quien invita es SysAdmin (puede invitar a
+        // cualquier faena de cualquier empresa). Si no es null (AdminEmpresa), solo puede
+        // invitar dentro de su propia empresa. En ambos casos, el usuario nuevo queda
+        // asociado a la empresa REAL dueña de la faena (no a la del que invita — antes este
+        // método recibía la empresa del actor y la usaba también para el usuario nuevo, lo
+        // que rompía la invitación entre empresas para SysAdmin).
         var faena = await _db.Faenas
-            .FirstOrDefaultAsync(f => f.Id == request.FaenaId && f.EmpresaId == empresaId, ct)
+            .FirstOrDefaultAsync(f => f.Id == request.SiteId, ct)
             ?? throw new InvalidOperationException("Faena no encontrada.");
+
+        if (empresaIdActor.HasValue && faena.EmpresaId != empresaIdActor.Value)
+            throw new InvalidOperationException("Faena no encontrada.");
+
+        var empresaId = faena.EmpresaId;
 
         var tempPassword = GenerarPasswordTemporal();
         User usuario;
@@ -46,18 +62,18 @@ public class UserService : IUserService
             if (usuario is null)
             {
                 usuario = new User(
-                    request.Email, request.NombreCompleto,
-                    HashPassword(tempPassword), request.Rol,
+                    request.Email, request.FullName,
+                    PasswordHasher.Hash(tempPassword), request.Role,
                     empresaId, usuarioAdminId, debeCambiarPassword: true);
                 _db.Usuarios.Add(usuario);
                 await _db.SaveChangesAsync(ct);
             }
             else
             {
-                usuario.CambiarPassword(HashPassword(tempPassword));
+                usuario.CambiarPassword(PasswordHasher.Hash(tempPassword));
             }
 
-            usuario.AsignarFaena(request.FaenaId, request.Rol, usuarioAdminId);
+            usuario.AsignarFaena(request.SiteId, request.Role, usuarioAdminId);
             await _db.SaveChangesAsync(ct);
             await transaction.CommitAsync(ct);
         }
@@ -67,8 +83,8 @@ public class UserService : IUserService
             throw;
         }
 
-        var html = GenerarEmailInvitacion(request.NombreCompleto, request.Email, tempPassword,
-            faena.Nombre, empresaId, request.Rol);
+        var html = GenerarEmailInvitacion(request.FullName, request.Email, tempPassword,
+            faena.Nombre, empresaId, request.Role);
 
         var emailEnviado = false;
 
@@ -88,11 +104,11 @@ public class UserService : IUserService
         }
 
         _logger.LogInformation("Usuario {Email} invitado a faena {Faena} como {Rol}. Email enviado: {Enviado}",
-            request.Email, faena.Nombre, request.Rol, emailEnviado);
+            request.Email, faena.Nombre, request.Role, emailEnviado);
 
         return new InvitarUsuarioResultDto
         {
-            UsuarioId = usuario.Id,
+            UserId = usuario.Id,
             Email = request.Email,
             EmailEnviado = emailEnviado
         };
@@ -103,7 +119,7 @@ public class UserService : IUserService
         var usuario = await _db.Usuarios.FindAsync(new object[] { usuarioId }, ct)
             ?? throw new InvalidOperationException("Usuario no encontrado.");
 
-        usuario.CambiarPassword(HashPassword(nuevaPassword));
+        usuario.CambiarPassword(PasswordHasher.Hash(nuevaPassword));
         await _db.SaveChangesAsync(ct);
 
         _logger.LogInformation("Password cambiado para usuario {UsuarioId}", usuarioId);
@@ -116,15 +132,104 @@ public class UserService : IUserService
 
         if (usuario is null) return false;
 
-        return VerifyPassword(password, usuario.PasswordHash);
+        return PasswordHasher.Verify(password, usuario.PasswordHash);
     }
 
-    public async Task<User?> GetByEmailAsync(string email, CancellationToken ct = default)
+    public async Task<AuthUserDto?> GetByEmailAsync(string email, CancellationToken ct = default)
+    {
+        var u = await _db.Usuarios
+            .Include(x => x.Empresa)
+            .Include(x => x.Faenas).ThenInclude(f => f.Faena)
+            .FirstOrDefaultAsync(x => x.Email == email.ToLowerInvariant() && x.Activo, ct);
+
+        if (u == null) return null;
+
+        return new AuthUserDto
+        {
+            Id = u.Id,
+            Email = u.Email,
+            FullName = u.NombreCompleto,
+            EmpresaId = u.EmpresaId,
+            Role = u.Rol.ToString(),
+            MustChangePassword = u.DebeCambiarPassword,
+            Sites = u.Faenas.Select(f => new AuthUserFaenaDto
+            {
+                SiteId = f.FaenaId,
+                Name = f.Faena?.Nombre ?? "Sin nombre",
+                Role = f.Rol.ToString()
+            }).ToList()
+        };
+    }
+
+    public async Task<List<UsuarioAdminDto>> GetUsuariosByEmpresaAsync(Guid empresaId, CancellationToken ct = default)
     {
         return await _db.Usuarios
-            .Include(u => u.Empresa)
-            .Include(u => u.Faenas).ThenInclude(f => f.Faena)
-            .FirstOrDefaultAsync(u => u.Email == email.ToLowerInvariant() && u.Activo, ct);
+            .Where(u => u.EmpresaId == empresaId)
+            .OrderBy(u => u.NombreCompleto)
+            .ProjectTo<UsuarioAdminDto>(_mapper.ConfigurationProvider)
+            .ToListAsync(ct);
+    }
+
+    public async Task<UsuarioAdminDto> ActivarUsuarioAsync(Guid id, Guid usuarioAdminId, Guid? empresaIdActor, CancellationToken ct = default)
+    {
+        var usuario = await FindUsuarioConAccesoAsync(id, empresaIdActor, ct);
+        usuario.MarcarActivo(usuarioAdminId);
+        await _db.SaveChangesAsync(ct);
+        return _mapper.Map<UsuarioAdminDto>(usuario);
+    }
+
+    public async Task<UsuarioAdminDto> DesactivarUsuarioAsync(Guid id, Guid usuarioAdminId, Guid? empresaIdActor, CancellationToken ct = default)
+    {
+        var usuario = await FindUsuarioConAccesoAsync(id, empresaIdActor, ct);
+        usuario.MarcarInactivo(usuarioAdminId);
+        await _db.SaveChangesAsync(ct);
+        return _mapper.Map<UsuarioAdminDto>(usuario);
+    }
+
+    public async Task<UsuarioAdminDto> AsignarFaenaAsync(Guid usuarioId, AsignarFaenaRequest request, Guid adminId, Guid? empresaIdActor, CancellationToken ct = default)
+    {
+        var usuario = await FindUsuarioConAccesoAsync(usuarioId, empresaIdActor, ct);
+
+        var faena = await _db.Faenas.FirstOrDefaultAsync(f => f.Id == request.FaenaId, ct)
+            ?? throw new InvalidOperationException("Faena no encontrada.");
+        if (faena.EmpresaId != usuario.EmpresaId)
+            throw new InvalidOperationException("La faena no pertenece a la empresa del usuario.");
+
+        usuario.AsignarFaena(request.FaenaId, request.Role, adminId);
+        await _db.SaveChangesAsync(ct);
+        return _mapper.Map<UsuarioAdminDto>(usuario);
+    }
+
+    public async Task<UsuarioAdminDto> QuitarFaenaAsync(Guid usuarioId, Guid faenaId, UserRole rol, Guid adminId, Guid? empresaIdActor, CancellationToken ct = default)
+    {
+        var usuario = await FindUsuarioConAccesoAsync(usuarioId, empresaIdActor, ct);
+        usuario.QuitarFaena(faenaId, rol);
+        await _db.SaveChangesAsync(ct);
+        return _mapper.Map<UsuarioAdminDto>(usuario);
+    }
+
+    public async Task<UsuarioAdminDto> CambiarRolEmpresaAsync(Guid usuarioId, CambiarRolEmpresaRequest request, Guid adminId, Guid? empresaIdActor, CancellationToken ct = default)
+    {
+        var usuario = await FindUsuarioConAccesoAsync(usuarioId, empresaIdActor, ct);
+        usuario.CambiarRolEmpresa(request.Role, adminId);
+        await _db.SaveChangesAsync(ct);
+        return _mapper.Map<UsuarioAdminDto>(usuario);
+    }
+
+    // Busca un usuario ya validando que quien gestiona tenga permiso: SysAdmin (empresaIdActor
+    // == null) puede gestionar cualquiera; AdminEmpresa solo usuarios de su propia empresa.
+    // Reutilizado por Activar/Desactivar/AsignarFaena/QuitarFaena/CambiarRolEmpresa — antes
+    // Activar/Desactivar no tenían este chequeo, dejando gestionar usuarios de OTRA empresa.
+    private async Task<User> FindUsuarioConAccesoAsync(Guid id, Guid? empresaIdActor, CancellationToken ct)
+    {
+        var usuario = await _db.Usuarios.Include(u => u.Faenas).ThenInclude(f => f.Faena)
+            .FirstOrDefaultAsync(u => u.Id == id, ct)
+            ?? throw new KeyNotFoundException($"Usuario {id} no encontrado.");
+
+        if (empresaIdActor.HasValue && usuario.EmpresaId != empresaIdActor.Value)
+            throw new UnauthorizedAccessException("No tiene permiso para gestionar este usuario.");
+
+        return usuario;
     }
 
     private static string GenerarPasswordTemporal(int length = 10)
@@ -142,25 +247,6 @@ public class UserService : IUserService
         sb.Append(Specials[specialIdx]);
 
         return sb.ToString();
-    }
-
-    private static string HashPassword(string password)
-    {
-        var salt = RandomNumberGenerator.GetBytes(16);
-        var hash = Rfc2898DeriveBytes.Pbkdf2(password, salt, 100_000, HashAlgorithmName.SHA256, 32);
-        var result = new byte[16 + 32];
-        Array.Copy(salt, 0, result, 0, 16);
-        Array.Copy(hash, 0, result, 16, 32);
-        return Convert.ToBase64String(result);
-    }
-
-    private static bool VerifyPassword(string password, string storedHash)
-    {
-        var bytes = Convert.FromBase64String(storedHash);
-        var salt = bytes[..16];
-        var hash = bytes[16..];
-        var computed = Rfc2898DeriveBytes.Pbkdf2(password, salt, 100_000, HashAlgorithmName.SHA256, 32);
-        return CryptographicOperations.FixedTimeEquals(hash, computed);
     }
 
     private static string GenerarEmailInvitacion(string nombre, string email, string password,

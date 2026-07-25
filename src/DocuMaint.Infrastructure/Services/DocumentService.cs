@@ -2,6 +2,7 @@ using AutoMapper;
 using AutoMapper.QueryableExtensions;
 using DocuMaint.Application.DTOs.Documento;
 using DocuMaint.Application.Interfaces;
+using DocuMaint.Domain.Constants;
 using DocuMaint.Domain.Entities;
 using DocuMaint.Domain.Enums;
 using DocuMaint.Domain.Interfaces;
@@ -25,8 +26,13 @@ public class DocumentService : IDocumentService
         IDocumentIngestionChannel ingestionChannel, IVectorStoreService vectorStore,
         ITenantProvider tenant, IMapper mapper, ILogger<DocumentService> logger)
     {
-        _db = db; _storage = storage; _ingestionChannel = ingestionChannel;
-        _vectorStore = vectorStore; _tenant = tenant; _mapper = mapper; _logger = logger;
+        _db = db;
+        _storage = storage;
+        _ingestionChannel = ingestionChannel;
+        _vectorStore = vectorStore;
+        _tenant = tenant;
+        _mapper = mapper;
+        _logger = logger;
     }
 
     public async Task<DocumentDto> UploadAsync(Stream pdfStream, string fileName,
@@ -41,10 +47,10 @@ public class DocumentService : IDocumentService
         try
         {
             var documento = new Document(_tenant.EmpresaActualId, _tenant.FaenaActualId,
-                metadata.CategoriaId, metadata.EquipoId, metadata.Titulo, fileName,
+                metadata.CategoryId, metadata.EquipmentId, metadata.Title, fileName,
                 pdfStream.Length, usuarioId);
 
-            foreach (var cid in metadata.ComponenteIds.Distinct())
+            foreach (var cid in metadata.ComponentIds.Distinct())
                 documento.DocumentoComponentes.Add(new DocumentComponent(documento.Id, cid, usuarioId));
 
             var ruta = await _storage.SaveAsync(fileName, pdfStream, ct);
@@ -96,9 +102,11 @@ public class DocumentService : IDocumentService
             ?? throw new KeyNotFoundException($"Documento {documentoId} no encontrado.");
 
         var dto = _mapper.Map<DocumentDto>(doc);
-        dto.HistorialVersiones = doc.Versiones.OrderByDescending(v => v.NumeroVersion)
-            .Select(v => _mapper.Map<DocumentVersionDto>(v)).ToList();
-        return dto;
+        return dto with 
+        { 
+            VersionHistory = doc.Versiones.OrderByDescending(v => v.NumeroVersion)
+                .Select(v => _mapper.Map<DocumentVersionDto>(v)).ToList() 
+        };
     }
 
     public async Task<List<PendingDocumentDto>> GetPendientesAsync(CancellationToken ct = default)
@@ -110,13 +118,13 @@ public class DocumentService : IDocumentService
             .ThenInclude(dc => dc.Componente).OrderBy(v => v.FechaCreacion)
             .Select(v => new PendingDocumentDto
             {
-                DocumentoId = v.Documento.Id, VersionId = v.Id, Titulo = v.Documento.Titulo,
-                NombreArchivo = v.Documento.NombreArchivo, TamanoBytes = v.Documento.TamanoBytes,
-                NumeroVersion = v.NumeroVersion, CategoriaNombre = v.Documento.Categoria.Nombre,
-                EquipoCodigo = v.Documento.Equipo.Codigo, EquipoNombre = v.Documento.Equipo.Nombre,
-                Componentes = v.Documento.DocumentoComponentes.Select(dc => new ComponenteResumenDto
-                { Id = dc.Componente.Id, Codigo = dc.Componente.Codigo, Nombre = dc.Componente.Nombre }).ToList(),
-                CreadoPor = v.Documento.UsuarioCreador!.NombreCompleto, FechaCreacion = v.FechaCreacion
+                DocumentoId = v.Documento.Id, VersionId = v.Id, Title = v.Documento.Titulo,
+                FileName = v.Documento.NombreArchivo, SizeBytes = v.Documento.TamanoBytes,
+                VersionNumber = v.NumeroVersion, CategoryName = v.Documento.Categoria.Nombre,
+                EquipmentCode = v.Documento.Equipo.Codigo, EquipmentName = v.Documento.Equipo.Nombre,
+                Components = v.Documento.DocumentoComponentes.Select(dc => new ComponenteResumenDto
+                { Id = dc.Componente.Id, Code = dc.Componente.Codigo, Name = dc.Componente.Nombre }).ToList(),
+                CreatedBy = v.Documento.UsuarioCreador!.NombreCompleto, CreatedAt = v.FechaCreacion
             }).ToListAsync(ct);
     }
 
@@ -143,7 +151,7 @@ public class DocumentService : IDocumentService
                 if (ant.VectorNamespaceId is not null)
                 {
                     await _vectorStore.ActualizarEstadoAsync(
-                        ant.VectorNamespaceId, "obsoleto", ct);
+                        ant.VectorNamespaceId, VectorStateConstants.Archived, ct);
                 }
                 ant.Archivar(validadorId);
             }
@@ -179,30 +187,35 @@ public class DocumentService : IDocumentService
         DateTime? desde = null, CancellationToken ct = default)
     {
         // Solo documentos activos (Approved). Archived/Rejected se excluyen de la Biblioteca.
-        var query = _db.DocumentoVersiones.IgnoreQueryFilters()
-            .Where(v => v.Estado == VersionStatus.Approved)
-            .Include(v => v.Documento).ThenInclude(d => d.Categoria)
-            .Include(v => v.Documento).ThenInclude(d => d.Equipo)
+        // Sin IgnoreQueryFilters(): el único query filter de Document es el de aislamiento
+        // por tenant (Empresa/Faena) — quitarlo acá filtraba documentos de TODAS las
+        // empresas a cualquier usuario autenticado.
+        var query = _db.DocumentoVersiones
             .Include(v => v.Documento).ThenInclude(d => d.DocumentoComponentes)
             .ThenInclude(dc => dc.Componente).AsQueryable();
 
-        // TEMPORAL: filtro de fechas comentado para debug
-        // if (desde.HasValue) query = query.Where(v =>
-        //     v.FechaModificacion >= desde.Value || v.FechaCreacion >= desde.Value);
+        if (desde.HasValue) 
+        {
+            query = query.Where(v => v.FechaModificacion >= desde.Value || v.FechaCreacion >= desde.Value);
+        }
+
+        query = query.Where(v => v.Estado == VersionStatus.Approved)
+            .Include(v => v.Documento).ThenInclude(d => d.Categoria)
+            .Include(v => v.Documento).ThenInclude(d => d.Equipo);
 
         var result = await query.OrderBy(v => v.Documento.Equipo.Codigo).ThenBy(v => v.Documento.Titulo)
             .Select(v => new ApprovedDocumentDto
             {
-                DocumentoId = v.Documento.Id, VersionId = v.Id, Titulo = v.Documento.Titulo,
-                NombreArchivo = v.Documento.NombreArchivo, TamanoBytes = v.Documento.TamanoBytes,
-                NumeroVersion = v.NumeroVersion, FechaAprobacion = v.FechaValidacion!.Value,
-                CategoriaNombre = v.Documento.Categoria.Nombre,
-                CategoriaId = v.Documento.CategoriaId,
-                EquipoCodigo = v.Documento.Equipo.Codigo, EquipoNombre = v.Documento.Equipo.Nombre,
-                EquipoId = v.Documento.EquipoId,
-                Componentes = v.Documento.DocumentoComponentes.Select(dc => new ComponenteResumenDto
-                { Id = dc.Componente.Id, Codigo = dc.Componente.Codigo, Nombre = dc.Componente.Nombre }).ToList(),
-                RutaDescarga = $"/api/documentos/{v.Id}/descargar"
+                DocumentoId = v.Documento.Id, VersionId = v.Id, Title = v.Documento.Titulo,
+                FileName = v.Documento.NombreArchivo, SizeBytes = v.Documento.TamanoBytes,
+                VersionNumber = v.NumeroVersion, ApprovalDate = v.FechaValidacion!.Value,
+                CategoryName = v.Documento.Categoria.Nombre,
+                CategoryId = v.Documento.CategoriaId,
+                EquipmentCode = v.Documento.Equipo.Codigo, EquipmentName = v.Documento.Equipo.Nombre,
+                EquipmentId = v.Documento.EquipoId,
+                Components = v.Documento.DocumentoComponentes.Select(dc => new ComponenteResumenDto
+                { Id = dc.Componente.Id, Code = dc.Componente.Codigo, Name = dc.Componente.Nombre }).ToList(),
+                DownloadUrl = $"/api/documentos/{v.Id}/descargar"
             }).ToListAsync(ct);
 
         _logger.LogInformation("[SYNC API] Empresa={Empresa} Faena={Faena} -> {Count} docs",
@@ -210,10 +223,65 @@ public class DocumentService : IDocumentService
         return result;
     }
 
+    public async Task<List<ApprovedDocumentDto>> BuscarDocumentosAprobadosAsync(string? queryText, CancellationToken ct = default)
+    {
+        // Sin IgnoreQueryFilters(): mismo motivo que GetDocumentosParaSincronizarAsync — el
+        // query filter de Document es el aislamiento por tenant, no debe saltarse acá.
+        var query = _db.DocumentoVersiones
+            .Include(v => v.Documento).ThenInclude(d => d.DocumentoComponentes)
+            .ThenInclude(dc => dc.Componente)
+            .Include(v => v.Documento).ThenInclude(d => d.Categoria)
+            .Include(v => v.Documento).ThenInclude(d => d.Equipo)
+            .Where(v => v.Estado == VersionStatus.Approved)
+            .AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(queryText))
+        {
+            var search = queryText.ToLower();
+            query = query.Where(v => 
+                v.Documento.Titulo.ToLower().Contains(search) || 
+                (v.Documento.Equipo != null && v.Documento.Equipo.Codigo.ToLower().Contains(search)) ||
+                (v.Documento.Equipo != null && v.Documento.Equipo.Nombre.ToLower().Contains(search)) ||
+                (v.Documento.Categoria != null && v.Documento.Categoria.Nombre.ToLower().Contains(search)) ||
+                v.Documento.DocumentoComponentes.Any(dc => dc.Componente.Nombre.ToLower().Contains(search))
+            );
+        }
+
+        var result = await query.OrderBy(v => v.Documento.Equipo.Codigo).ThenBy(v => v.Documento.Titulo)
+            .Select(v => new ApprovedDocumentDto
+            {
+                DocumentoId = v.Documento.Id, VersionId = v.Id, Title = v.Documento.Titulo,
+                FileName = v.Documento.NombreArchivo, SizeBytes = v.Documento.TamanoBytes,
+                VersionNumber = v.NumeroVersion, ApprovalDate = v.FechaValidacion!.Value,
+                CategoryName = v.Documento.Categoria.Nombre,
+                CategoryId = v.Documento.CategoriaId,
+                EquipmentCode = v.Documento.Equipo.Codigo, EquipmentName = v.Documento.Equipo.Nombre,
+                EquipmentId = v.Documento.EquipoId,
+                Components = v.Documento.DocumentoComponentes.Select(dc => new ComponenteResumenDto
+                { Id = dc.Componente.Id, Code = dc.Componente.Codigo, Name = dc.Componente.Nombre }).ToList(),
+                DownloadUrl = $"/api/documentos/{v.Id}/descargar"
+            }).ToListAsync(ct);
+
+        return result;
+    }
+
     public async Task<Stream> GetPdfStreamAsync(Guid versionId, CancellationToken ct = default)
     {
         var version = await _db.DocumentoVersiones.FindAsync(new object[] { versionId }, ct)
             ?? throw new KeyNotFoundException($"Versión {versionId} no encontrada.");
+
+        return await _storage.GetAsync(version.RutaAlmacenamiento, ct);
+    }
+
+    public async Task<Stream> GetPdfStreamByDocumentoIdAsync(Guid documentoId, CancellationToken ct = default)
+    {
+        // Obtiene la última versión aprobada del documento para descarga desde el chat
+        var version = await _db.DocumentoVersiones
+            .Where(v => v.DocumentoId == documentoId && v.Estado == VersionStatus.Approved)
+            .OrderByDescending(v => v.NumeroVersion)
+            .FirstOrDefaultAsync(ct)
+            ?? throw new KeyNotFoundException(
+                $"No se encontró una versión aprobada para el documento {documentoId}.");
 
         return await _storage.GetAsync(version.RutaAlmacenamiento, ct);
     }
@@ -232,13 +300,13 @@ public class DocumentService : IDocumentService
             .Select(d => new AdminDocumentoDto
             {
                 Id = d.Id,
-                NombreArchivo = d.NombreArchivo,
-                Titulo = d.Titulo,
-                EquipoNombre = d.Equipo.Nombre,
-                ComponenteNombres = string.Join(", ",
+                FileName = d.NombreArchivo,
+                Title = d.Titulo,
+                EquipmentName = d.Equipo.Nombre,
+                ComponentNames = string.Join(", ",
                     d.DocumentoComponentes.Select(dc => dc.Componente.Nombre)),
-                FechaSubida = d.Versiones.Min(v => v.FechaCreacion),
-                Estado = d.Versiones.Any(v => v.Estado == VersionStatus.Approved)
+                UploadDate = d.Versiones.Min(v => v.FechaCreacion),
+                Status = d.Versiones.Any(v => v.Estado == VersionStatus.Approved)
                     ? "Activo"
                     : d.Versiones.Any(v => v.Estado == VersionStatus.Archived)
                         ? "Obsoleto"
@@ -247,12 +315,12 @@ public class DocumentService : IDocumentService
                     .OrderByDescending(v => v.NumeroVersion)
                     .Select(v => v.Id)
                     .FirstOrDefault(),
-                NumeroVersion = d.Versiones.Max(v => v.NumeroVersion)
+                VersionNumber = d.Versiones.Max(v => v.NumeroVersion)
             })
             .ToList();
     }
 
-    public async Task MarcarRagComoObsoletoAsync(Guid documentoId, CancellationToken ct = default)
+    public async Task MarcarRagComoObsoletoAsync(Guid documentoId, Guid usuarioId, CancellationToken ct = default)
     {
         var versionesActivas = await _db.DocumentoVersiones
             .Where(v => v.DocumentoId == documentoId
@@ -265,29 +333,33 @@ public class DocumentService : IDocumentService
 
         foreach (var version in versionesActivas)
         {
-            await _vectorStore.ActualizarEstadoAsync(version.VectorNamespaceId!, "obsoleto", ct);
-            version.Archivar(Guid.Empty);
+            await _vectorStore.ActualizarEstadoAsync(version.VectorNamespaceId!, VectorStateConstants.Archived, ct);
+            version.Archivar(usuarioId);
         }
 
         await _db.SaveChangesAsync(ct);
     }
 
-    public async Task ReactivarRagAsync(Guid documentoId, CancellationToken ct = default)
+    public async Task ReactivarRagAsync(Guid documentoId, Guid usuarioId, CancellationToken ct = default)
     {
-        var versionesArchivadas = await _db.DocumentoVersiones
+        // Solo se reactiva la versión más reciente (por NumeroVersion) entre las archivadas
+        // con vector namespace: es siempre la que se obsoletizó/archivó más recientemente
+        // (AprobarAsync archiva la anterior aprobada cada vez que aprueba una nueva, así que
+        // en cualquier momento hay a lo sumo una transición Approved->Archived por revertir).
+        // Reactivar TODAS las archivadas dejaría más de una versión "Approved" al mismo
+        // tiempo, violando el invariante de una sola versión aprobada por documento.
+        var version = await _db.DocumentoVersiones
             .Where(v => v.DocumentoId == documentoId
                      && v.Estado == VersionStatus.Archived
                      && v.VectorNamespaceId != null)
-            .ToListAsync(ct);
+            .OrderByDescending(v => v.NumeroVersion)
+            .FirstOrDefaultAsync(ct);
 
-        if (versionesArchivadas.Count == 0)
+        if (version is null)
             return;
 
-        foreach (var version in versionesArchivadas)
-        {
-            await _vectorStore.ActualizarEstadoAsync(version.VectorNamespaceId!, "activo", ct);
-            version.Reactivar(Guid.Empty);
-        }
+        await _vectorStore.ActualizarEstadoAsync(version.VectorNamespaceId!, VectorStateConstants.Active, ct);
+        version.Reactivar(usuarioId);
 
         await _db.SaveChangesAsync(ct);
     }

@@ -15,7 +15,7 @@ public class StubLLMService : ILLMService
 
     public Task<ChatResponse> GenerateAnswerAsync(
         string systemPrompt, string userQuestion, List<RetrievedChunk> contextChunks,
-        List<MensajeHistorial>? historial = null, CancellationToken ct = default)
+        List<MessageHistory>? historial = null, CancellationToken ct = default)
     {
         _logger.LogInformation("LLM Stub: pregunta con {Chunks} fragmentos de contexto", contextChunks.Count);
         return Task.FromResult(new ChatResponse

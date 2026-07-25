@@ -1,5 +1,7 @@
 using System.Threading.Channels;
 using DocuMaint.Application.Interfaces;
+using DocuMaint.Application.Options;
+using Microsoft.Extensions.Options;
 
 namespace DocuMaint.Application.Services;
 
@@ -7,13 +9,13 @@ public class DocumentIngestionChannel : IDocumentIngestionChannel
 {
     private readonly Channel<Guid> _channel;
 
-    public DocumentIngestionChannel(int capacidad = 256)
+    public DocumentIngestionChannel(IOptions<IngestionChannelOptions> options)
     {
-        var options = new BoundedChannelOptions(capacidad)
+        var channelOptions = new BoundedChannelOptions(options.Value.Capacity)
         {
             FullMode = BoundedChannelFullMode.Wait
         };
-        _channel = Channel.CreateBounded<Guid>(options);
+        _channel = Channel.CreateBounded<Guid>(channelOptions);
     }
 
     public ValueTask WriteAsync(Guid documentoId, CancellationToken ct = default)

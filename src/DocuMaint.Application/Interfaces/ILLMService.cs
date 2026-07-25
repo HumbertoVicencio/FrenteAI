@@ -8,6 +8,6 @@ public interface ILLMService
         string systemPrompt,
         string userQuestion,
         List<RetrievedChunk> contextChunks,
-        List<MensajeHistorial>? historial = null,
+        List<MessageHistory>? historial = null,
         CancellationToken ct = default);
 }

@@ -1,7 +1,7 @@
 namespace DocuMaint.Application.DTOs.Usuario;
 
-public class LoginRequestDto
+public record LoginRequestDto
 {
-    public string Email { get; set; } = null!;
-    public string Password { get; set; } = null!;
+    public string Email { get; init; } = null!;
+    public string Password { get; init; } = null!;
 }

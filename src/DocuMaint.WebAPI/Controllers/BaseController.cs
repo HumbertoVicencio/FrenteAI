@@ -14,4 +14,11 @@ public abstract class BaseController : ControllerBase
                  ?? throw new InvalidOperationException("Claim de usuario no encontrado en el token.");
         return Guid.Parse(claim);
     }
+
+    protected Guid GetEmpresaId()
+    {
+        var claim = User.FindFirstValue("EmpresaId")
+                 ?? throw new InvalidOperationException("Claim EmpresaId no encontrado en el token.");
+        return Guid.Parse(claim);
+    }
 }

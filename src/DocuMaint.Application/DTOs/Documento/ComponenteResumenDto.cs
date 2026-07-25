@@ -1,8 +1,8 @@
 namespace DocuMaint.Application.DTOs.Documento;
 
-public class ComponenteResumenDto
+public record ComponenteResumenDto
 {
     public Guid Id { get; init; }
-    public string Codigo { get; init; } = null!;
-    public string Nombre { get; init; } = null!;
+    public string Code { get; init; } = null!;
+    public string Name { get; init; } = null!;
 }

@@ -1,7 +1,7 @@
 # Visual Studio / .NET
 .vs/
-[Db]bin/
-[Db]obj/
+[Bb]in/
+[Oo]bj/
 [Dd]ebug/
 [Rr]elease/
 *.user
@@ -22,3 +22,9 @@ lib/generated_plugin_registrant.dart
 
 # Mac OS metadata
 .DS_Store
+
+# Configuraci�n local de secretos
+appsettings.json
+appsettings.Development.json
+appsettings.Local.json
+*.user.json

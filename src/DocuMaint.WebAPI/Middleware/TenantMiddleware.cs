@@ -8,10 +8,12 @@ namespace DocuMaint.WebAPI.Middleware;
 public class TenantMiddleware
 {
     private readonly RequestDelegate _next;
+    private readonly ILogger<TenantMiddleware> _logger;
 
-    public TenantMiddleware(RequestDelegate next)
+    public TenantMiddleware(RequestDelegate next, ILogger<TenantMiddleware> logger)
     {
         _next = next;
+        _logger = logger;
     }
 
     public async Task InvokeAsync(HttpContext context)
@@ -23,13 +25,11 @@ public class TenantMiddleware
             var tenantProvider = context.RequestServices.GetRequiredService<ITenantProvider>();
             tenantProvider.FaenaActualId = faenaId;
 
-            var logger = context.RequestServices.GetService<ILogger<TenantMiddleware>>();
-            logger?.LogInformation("BACKEND: Header X-Faena-Id recibido = {FaenaId}", faenaId);
+            _logger.LogInformation("BACKEND: Header X-Faena-Id recibido = {FaenaId}", faenaId);
         }
         else
         {
-            var logger = context.RequestServices.GetService<ILogger<TenantMiddleware>>();
-            logger?.LogInformation("BACKEND: Header X-Faena-Id ausente o inválido. Usando JWT FaenaId.");
+            _logger.LogInformation("BACKEND: Header X-Faena-Id ausente o inválido. Usando JWT FaenaId.");
         }
 
         await _next(context);

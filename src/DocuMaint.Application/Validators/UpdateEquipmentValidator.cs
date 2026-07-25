@@ -9,18 +9,18 @@ public class UpdateEquipmentValidator : AbstractValidator<UpdateEquipmentRequest
 {
     public UpdateEquipmentValidator()
     {
-        RuleFor(x => x.Codigo)
+        RuleFor(x => x.Code)
             .NotEmpty().WithMessage("El código es obligatorio.")
             .MinimumLength(ValidationConstants.Equipo.CodigoMin)
             .MaximumLength(ValidationConstants.Equipo.CodigoMax);
 
-        RuleFor(x => x.Nombre)
+        RuleFor(x => x.Name)
             .NotEmpty().WithMessage("El nombre es obligatorio.")
             .MinimumLength(ValidationConstants.Equipo.NombreMin)
             .MaximumLength(ValidationConstants.Equipo.NombreMax);
 
-        RuleFor(x => x.Ubicacion)
+        RuleFor(x => x.Location)
             .MaximumLength(ValidationConstants.Equipo.UbicacionMax)
-            .When(x => x.Ubicacion is not null);
+            .When(x => x.Location is not null);
     }
 }

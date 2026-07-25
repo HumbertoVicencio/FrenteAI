@@ -1,12 +1,12 @@
 namespace DocuMaint.Application.DTOs.Empresa;
 
-public class EmpresaDto
+public record EmpresaDto
 {
     public Guid Id { get; init; }
-    public string Nombre { get; init; } = null!;
+    public string Name { get; init; } = null!;
     public string Rut { get; init; } = null!;
-    public bool Activo { get; init; }
-    public DateTime FechaCreacion { get; init; }
-    public int CantidadFaenas { get; init; }
-    public int CantidadUsuarios { get; init; }
+    public bool IsActive { get; init; }
+    public DateTime CreatedAt { get; init; }
+    public int SiteCount { get; init; }
+    public int UserCount { get; init; }
 }

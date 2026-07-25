@@ -45,4 +45,17 @@ public class User : EntityBase
 
         Faenas.Add(new UsuarioFaena(Id, faenaId, rol, asignadoPorUsuarioId));
     }
+
+    public void QuitarFaena(Guid faenaId, UserRole rol)
+    {
+        var existente = Faenas.FirstOrDefault(f => f.FaenaId == faenaId && f.Rol == rol);
+        if (existente is not null)
+            Faenas.Remove(existente);
+    }
+
+    public void CambiarRolEmpresa(UserRole nuevoRol, Guid usuarioModificadorId)
+    {
+        Rol = nuevoRol;
+        MarcarModificado(usuarioModificadorId);
+    }
 }

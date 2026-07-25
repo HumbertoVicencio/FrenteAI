@@ -1,5 +1,6 @@
 using DocuMaint.Application.Interfaces;
 using DocuMaint.Application.Models;
+using DocuMaint.Domain.Constants;
 using DocuMaint.Domain.Entities;
 using DocuMaint.Domain.Enums;
 using DocuMaint.Infrastructure.Data;
@@ -28,15 +29,11 @@ public class DocumentIngestionWorker : BackgroundService
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        Console.WriteLine("[Worker] ═══════════════════════════════════════");
-        Console.WriteLine("[Worker] DocumentIngestionWorker ARRANCANDO");
-        Console.WriteLine("[Worker] Esperando mensajes en el canal...");
-        Console.WriteLine("[Worker] ═══════════════════════════════════════");
-        _logger.LogInformation("[Worker] Iniciado. Escuchando canal de ingesta...");
+        _logger.LogInformation("[Worker] DocumentIngestionWorker iniciado. Escuchando canal de ingesta...");
 
         await foreach (var documentoId in _channel.ReadAllAsync(stoppingToken))
         {
-            Console.WriteLine($"[Worker] ⮜ Canal: RECIBIDO DocumentoId={documentoId}");
+            _logger.LogInformation("[Worker] Recibido DocumentoId={DocumentoId}", documentoId);
 
             try
             {
@@ -44,23 +41,21 @@ public class DocumentIngestionWorker : BackgroundService
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {
-                Console.WriteLine("[Worker] Cancelación solicitada. Finalizando...");
+                _logger.LogInformation("[Worker] Cancelación solicitada. Finalizando...");
                 break;
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"[Worker] ⚠ ERROR FATAL procesando {documentoId}: {ex}");
-                _logger.LogError(ex, "[Worker] Error procesando documento {DocumentoId}", documentoId);
+                _logger.LogError(ex, "[Worker] Error fatal procesando documento {DocumentoId}: {Error}", documentoId, ex.Message);
             }
         }
 
-        Console.WriteLine("[Worker] DocumentIngestionWorker detenido");
-        _logger.LogInformation("[Worker] Detenido.");
+        _logger.LogInformation("[Worker] DocumentIngestionWorker detenido.");
     }
 
     private async Task ProcesarDocumentoAsync(Guid documentoId, CancellationToken ct)
     {
-        Console.WriteLine($"[Worker] ═══ Iniciando procesamiento del DocumentoId: {documentoId} ═══");
+        _logger.LogInformation("[Worker] Iniciando procesamiento del DocumentoId: {DocumentoId}", documentoId);
 
         using var scope = _scopeFactory.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
@@ -69,7 +64,6 @@ public class DocumentIngestionWorker : BackgroundService
         var vectorStore = scope.ServiceProvider.GetRequiredService<IVectorStoreService>();
         var pdfStorage = scope.ServiceProvider.GetRequiredService<IPdfStorageService>();
 
-        Console.WriteLine("[Worker] Paso 1/7: Buscando versión aprobada en BD (IgnoreQueryFilters)...");
         _logger.LogInformation("[Worker] Paso 1/7: Buscando versión aprobada para {DocId}", documentoId);
 
         var version = await db.DocumentoVersiones
@@ -83,55 +77,38 @@ public class DocumentIngestionWorker : BackgroundService
 
         if (version is null)
         {
-            Console.WriteLine($"[Worker] ⚠ ADVERTENCIA: No se encontró versión aprobada para DocId={documentoId}");
-            _logger.LogWarning("[Worker] Sin versión aprobada para {DocId}", documentoId);
+            _logger.LogWarning("[Worker] No se encontró versión aprobada para DocId={DocId}", documentoId);
             return;
         }
 
-        Console.WriteLine($"[Worker] ✓ Versión encontrada: DocId={documentoId}, v{version.NumeroVersion}, " +
-            $"Título=\"{version.Documento.Titulo}\", EmpresaId={version.Documento.EmpresaId}, " +
-            $"EquipoId={version.Documento.EquipoId}, Ruta={version.RutaAlmacenamiento}");
+        _logger.LogInformation("[Worker] Versión encontrada: DocId={DocId}, v{Version}, Título={Titulo}", 
+            documentoId, version.NumeroVersion, version.Documento.Titulo);
 
         try
         {
-            Console.WriteLine("[Worker] Paso 2/7: Leyendo texto del PDF...");
             _logger.LogInformation("[Worker] Paso 2/7: Extrayendo texto del PDF");
 
             var pdfStream = await pdfStorage.GetAsync(version.RutaAlmacenamiento, ct);
-            Console.WriteLine($"[Worker]   PDF stream: {pdfStream.Length} bytes");
-
             var textoCompleto = await pdfProcessor.ExtraerTextoAsync(pdfStream, ct);
-            Console.WriteLine($"[Worker] ✓ Texto extraído: {textoCompleto?.Length ?? 0} caracteres");
+            
             _logger.LogInformation("[Worker] Texto extraído: {Chars} caracteres", textoCompleto?.Length ?? 0);
 
-            Console.WriteLine("[Worker] Paso 3/7: Generando fragmentos (chunks)...");
             _logger.LogInformation("[Worker] Paso 3/7: Fragmentando texto");
-
             var chunks = pdfProcessor.Fragmentar(textoCompleto ?? string.Empty, maxPalabras: 1500, solapamiento: 200);
-            Console.WriteLine($"[Worker] ✓ Fragmentos generados: {chunks.Count} chunks");
-            _logger.LogInformation("[Worker] Fragmentos: {Count} chunks", chunks.Count);
-
+            
             if (chunks.Count == 0)
             {
-                Console.WriteLine("[Worker] ⚠ ADVERTENCIA: 0 chunks. PDF sin texto extraíble.");
-                _logger.LogWarning("[Worker] 0 chunks para {DocId}", documentoId);
+                _logger.LogWarning("[Worker] 0 chunks generados para {DocId}. PDF sin contenido extraíble.", documentoId);
                 return;
             }
 
-            Console.WriteLine("[Worker] Paso 4/7: Generando embeddings con OpenAI...");
-            _logger.LogInformation("[Worker] Paso 4/7: Llamando a OpenAI para {Count} embeddings", chunks.Count);
-
+            _logger.LogInformation("[Worker] Paso 4/7: Generando {Count} embeddings con OpenAI", chunks.Count);
             var textosChunks = chunks.Select(c => c.Texto).ToList();
             var embeddings = await embeddingService.GenerarEmbeddingsAsync(textosChunks, ct);
 
-            Console.WriteLine($"[Worker] ✓ Embeddings generados: {embeddings.Count} vectores " +
-                $"(dim={embeddings[0].Length})");
-            _logger.LogInformation("[Worker] Embeddings: {Count} vectores, {Dim}d",
-                embeddings.Count, embeddings[0].Length);
+            _logger.LogInformation("[Worker] Embeddings generados: {Count} vectores", embeddings.Count);
 
-            Console.WriteLine("[Worker] Paso 5/7: Construyendo metadata para Pinecone...");
-            _logger.LogInformation("[Worker] Paso 5/7: Construyendo metadata");
-
+            _logger.LogInformation("[Worker] Paso 5/7: Construyendo metadata para Pinecone");
             var metadata = new VectorMetadata
             {
                 DocumentoId = documentoId,
@@ -147,39 +124,21 @@ public class DocumentIngestionWorker : BackgroundService
                 EquipoNombre = version.Documento.Equipo?.Nombre ?? ""
             };
 
-            Console.WriteLine($"[Worker]   EmpresaId={metadata.EmpresaId}, EquipoId={metadata.EquipoId}, " +
-                $"ComponentesIds=[{string.Join(",", metadata.ComponentesIds)}], FaenaId={metadata.FaenaId}, " +
-                $"Namespace={metadata.VectorNamespaceId}");
-
-            Console.WriteLine("[Worker] Paso 6/7: Enviando vectores a Pinecone...");
-            _logger.LogInformation("[Worker] Paso 6/7: Enviando {Count} vectores a Pinecone",
-                embeddings.Count);
-
+            _logger.LogInformation("[Worker] Paso 6/7: Enviando {Count} vectores a Pinecone", embeddings.Count);
             await vectorStore.UpsertarLoteAsync(metadata, embeddings, chunks, ct);
 
-            Console.WriteLine($"[Worker] ✓ Pinecone respondió OK. {chunks.Count} chunks indexados.");
-            _logger.LogInformation("[Worker] ✓ Pinecone OK: {Count} chunks", chunks.Count);
+            _logger.LogInformation("[Worker] Pinecone indexación exitosa: {Count} chunks indexados.", chunks.Count);
 
-            Console.WriteLine("[Worker] Paso 7/7: Limpiando vectores obsoletos...");
+            _logger.LogInformation("[Worker] Paso 7/7: Limpiando vectores obsoletos...");
             await EliminarVectoresObsoletosAsync(db, vectorStore, documentoId, ct);
-            Console.WriteLine("[Worker] ✓ Limpieza completada.");
+            _logger.LogInformation("[Worker] Limpieza completada.");
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"[Worker] ⚠ EXCEPCIÓN en procesamiento de DocId={documentoId}:");
-            Console.WriteLine($"[Worker]   Tipo: {ex.GetType().FullName}");
-            Console.WriteLine($"[Worker]   Mensaje: {ex.Message}");
-            Console.WriteLine($"[Worker]   StackTrace:");
-            Console.WriteLine($"[Worker]   {ex}");
-            if (ex.InnerException is not null)
-            {
-                Console.WriteLine($"[Worker]   InnerException: {ex.InnerException.Message}");
-                Console.WriteLine($"[Worker]   Inner StackTrace: {ex.InnerException}");
-            }
-            _logger.LogError(ex, "[Worker] EXCEPCIÓN en DocId={DocId}: {Error}", documentoId, ex.Message);
+            _logger.LogError(ex, "[Worker] Excepción en procesamiento de DocId={DocId}: {Error}", documentoId, ex.Message);
         }
 
-        Console.WriteLine($"[Worker] ═══ Fin procesamiento DocId={documentoId} ═══");
+        _logger.LogInformation("[Worker] Fin procesamiento DocId={DocumentoId}", documentoId);
     }
 
     private async Task EliminarVectoresObsoletosAsync(
@@ -196,9 +155,9 @@ public class DocumentIngestionWorker : BackgroundService
 
         foreach (var obs in obsoletos)
         {
-            await vectorStore.ActualizarEstadoAsync(obs.VectorNamespaceId!, "obsoleto", ct);
+            await vectorStore.ActualizarEstadoAsync(obs.VectorNamespaceId!, VectorStateConstants.Archived, ct);
             obs.LimpiarVectorNamespace();
-            Console.WriteLine($"[Worker]   Soft-delete ns={obs.VectorNamespaceId} -> estado=obsoleto");
+            _logger.LogInformation("[Worker] Soft-delete obsoleto: namespace={Namespace}", obs.VectorNamespaceId);
         }
 
         if (obsoletos.Count > 0)

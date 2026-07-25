@@ -23,20 +23,20 @@ public class OpenAILLMService : ILLMService
         _logger = logger;
     }
 
-    private static readonly string LuminaSystemPrompt = LoadSystemPrompt();
+    private static readonly string FrenteAISystemPrompt = LoadSystemPrompt();
 
     private static string LoadSystemPrompt()
     {
         using var stream = typeof(OpenAILLMService).Assembly
-            .GetManifestResourceStream("DocuMaint.Infrastructure.Prompts.LuminaSystemPrompt.txt");
-        if (stream is null) return "Eres Lumina, un asistente técnico experto para mantenimiento minero.";
+            .GetManifestResourceStream("DocuMaint.Infrastructure.Prompts.FrenteAISystemPrompt.txt");
+        if (stream is null) return "Eres FrenteAI, un asistente técnico experto para mantenimiento minero.";
         using var reader = new StreamReader(stream);
         return reader.ReadToEnd();
     }
 
     public async Task<ChatResponse> GenerateAnswerAsync(
         string systemPrompt, string userQuestion, List<RetrievedChunk> contextChunks,
-        List<MensajeHistorial>? historial = null, CancellationToken ct = default)
+        List<MessageHistory>? historial = null, CancellationToken ct = default)
     {
         var contextBlock = contextChunks is { Count: > 0 }
             ? "FRAGMENTOS DE CONTEXTO DEL MANUAL TÉCNICO:\n" +
@@ -50,7 +50,7 @@ public class OpenAILLMService : ILLMService
 
         var messages = new List<ChatMessage>
         {
-            new SystemChatMessage(LuminaSystemPrompt)
+            new SystemChatMessage(FrenteAISystemPrompt)
         };
 
         if (historial is { Count: > 0 })
@@ -61,12 +61,12 @@ public class OpenAILLMService : ILLMService
 
             foreach (var msg in ventana)
             {
-                if (string.IsNullOrWhiteSpace(msg.Contenido)) continue;
+                if (string.IsNullOrWhiteSpace(msg.Content)) continue;
 
-                if (string.Equals(msg.Rol, "assistant", StringComparison.OrdinalIgnoreCase))
-                    messages.Add(new AssistantChatMessage(msg.Contenido));
+                if (string.Equals(msg.Role, "assistant", StringComparison.OrdinalIgnoreCase))
+                    messages.Add(new AssistantChatMessage(msg.Content));
                 else
-                    messages.Add(new UserChatMessage(msg.Contenido));
+                    messages.Add(new UserChatMessage(msg.Content));
             }
         }
 

@@ -54,6 +54,7 @@ public class PdfProcessingService : IPdfProcessingService
 
         var indiceChunk = 0;
         var posicionInicio = 0;
+        var ultimoInicioCaracter = 0;
 
         while (posicionInicio < palabras.Count)
         {
@@ -63,17 +64,20 @@ public class PdfProcessingService : IPdfProcessingService
 
             var inicioCaracter = posicionInicio == 0
                 ? 0
-                : texto.IndexOf(chunkPalabras[0], StringComparison.Ordinal);
+                : texto.IndexOf(chunkPalabras[0], ultimoInicioCaracter, StringComparison.Ordinal);
+
+            if (inicioCaracter < 0) 
+                inicioCaracter = ultimoInicioCaracter;
 
             chunks.Add(new TextChunk
             {
                 Indice = indiceChunk++,
                 Texto = textoChunk,
-                InicioCaracter = inicioCaracter >= 0 ? inicioCaracter : posicionInicio,
-                FinCaracter = inicioCaracter >= 0
-                    ? inicioCaracter + textoChunk.Length
-                    : posicionInicio + textoChunk.Length
+                InicioCaracter = inicioCaracter,
+                FinCaracter = inicioCaracter + textoChunk.Length
             });
+
+            ultimoInicioCaracter = inicioCaracter;
 
             var avance = maxPalabras - solapamiento;
             if (avance <= 0) avance = maxPalabras;

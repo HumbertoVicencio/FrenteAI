@@ -1,13 +1,13 @@
 namespace DocuMaint.Application.DTOs.Documento;
 
-public class DocumentVersionDto
+public record DocumentVersionDto
 {
     public Guid Id { get; init; }
-    public int NumeroVersion { get; init; }
-    public string Estado { get; init; } = null!;
+    public int VersionNumber { get; init; }
+    public string Status { get; init; } = null!;
     public string? NotasValidacion { get; init; }
-    public DateTime FechaCreacion { get; init; }
-    public string CreadoPor { get; init; } = null!;
-    public DateTime? FechaValidacion { get; init; }
-    public string? ValidadoPor { get; init; }
+    public DateTime CreatedAt { get; init; }
+    public string CreatedBy { get; init; } = null!;
+    public DateTime? ValidationDate { get; init; }
+    public string? ValidatedBy { get; init; }
 }

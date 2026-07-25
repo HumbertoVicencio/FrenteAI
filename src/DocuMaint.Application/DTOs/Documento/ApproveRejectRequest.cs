@@ -1,6 +1,6 @@
 namespace DocuMaint.Application.DTOs.Documento;
 
-public class ApproveRejectRequest
+public record ApproveRejectRequest
 {
     public string? Notas { get; init; }
 }

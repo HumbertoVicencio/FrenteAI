@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using DocuMaint.Application.Interfaces;
 using DocuMaint.Application.Models;
+using DocuMaint.Domain.Constants;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
@@ -56,7 +57,7 @@ public class PineconeVectorStoreService : IVectorStoreService
                 ["equipoNombre"] = metadata.EquipoNombre,
                 ["chunkIndice"] = chunk.Indice,
                 ["vectorNamespaceId"] = metadata.VectorNamespaceId,
-                ["estado"] = "activo"
+                ["estado"] = VectorStateConstants.Active
             };
 
             if (metadata.FaenaId.HasValue)
@@ -187,7 +188,7 @@ public class PineconeVectorStoreService : IVectorStoreService
             {
                 ["estado"] = new Dictionary<string, string>
                 {
-                    ["$eq"] = "activo"
+                    ["$eq"] = VectorStateConstants.Active
                 }
             }
         };
