@@ -28,3 +28,6 @@ appsettings.json
 appsettings.Development.json
 appsettings.Local.json
 *.user.json
+
+# PDFs subidos en desarrollo local (almacenamiento de LocalPdfStorageService)
+src/DocuMaint.WebAPI/uploads/

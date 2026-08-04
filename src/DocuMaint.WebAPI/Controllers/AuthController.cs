@@ -94,11 +94,26 @@ public class AuthController : BaseController
         return Ok(new { message = "Contraseña actualizada. Inicie sesión nuevamente." });
     }
 
+    [HttpGet("mis-faenas")]
+    [Authorize]
+    public async Task<IActionResult> MisFaenas(CancellationToken ct)
+    {
+        var faenas = await _userService.ObtenerFaenasAsignadasAsync(GetUsuarioId(), ct);
+        return Ok(faenas);
+    }
+
     [HttpPost("select-tenant")]
     [Authorize]
-    public IActionResult SelectTenant([FromBody] SelectTenantRequestDto request)
+    public async Task<IActionResult> SelectTenant([FromBody] SelectTenantRequestDto request, CancellationToken ct)
     {
         var usuarioId = GetUsuarioId();
+
+        // Antes no se validaba que el SiteId recibido fuera realmente una faena asignada al
+        // usuario — cualquier GUID pasaba y quedaba embebido en el token reemitido.
+        var faenasAsignadas = await _userService.ObtenerFaenasAsignadasAsync(usuarioId, ct);
+        if (!faenasAsignadas.Any(f => f.Id == request.SiteId))
+            return Forbid();
+
         var email = User.FindFirstValue(ClaimTypes.Email) ?? "";
         var empresaId = Guid.Parse(User.FindFirstValue("EmpresaId") ?? throw new InvalidOperationException("Claim EmpresaId no encontrado"));
 

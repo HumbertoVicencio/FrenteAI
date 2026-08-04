@@ -35,16 +35,26 @@ public static class DbSeeder
 
         var seedUserId = Guid.Parse("AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAA");
 
-        var empresa = new Empresa("Minera Andina", "76.123.456-7", seedUserId);
+        // Los valores por defecto son los mismos de siempre (empresa/admin ficticios para
+        // desarrollo local). En un ambiente real se sobrescriben vía config (Seed:CompanyName,
+        // Seed:CompanyRut, Seed:AdminEmail, Seed:AdminName, Seed:AdminPassword) para no dejar
+        // sembrada una empresa/cuenta falsa con password conocida en la base de datos real.
+        var companyName = config["Seed:CompanyName"] ?? "Minera Andina";
+        var companyRut = config["Seed:CompanyRut"] ?? "76.123.456-7";
+        var adminEmail = config["Seed:AdminEmail"] ?? "admin@minera.com";
+        var adminName = config["Seed:AdminName"] ?? "Administrador Minera";
+        var adminPassword = config["Seed:AdminPassword"] ?? "Mineria2026!";
+
+        var empresa = new Empresa(companyName, companyRut, seedUserId);
         db.Empresas.Add(empresa);
 
         var faena = new Faena(empresa.Id, "Faena Norte", "Región de Antofagasta, Chile", seedUserId);
         db.Faenas.Add(faena);
 
-        var passwordHash = PasswordHasher.Hash("Mineria2026!");
+        var passwordHash = PasswordHasher.Hash(adminPassword);
 
         var admin = new User(
-            "admin@minera.com", "Administrador Minera",
+            adminEmail, adminName,
             passwordHash, UserRole.ValidadorDocumentos, empresa.Id, seedUserId, debeCambiarPassword: false);
         admin.AsignarFaena(faena.Id, UserRole.ValidadorDocumentos, seedUserId);
         db.Usuarios.Add(admin);

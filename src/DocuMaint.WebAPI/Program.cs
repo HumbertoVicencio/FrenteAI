@@ -126,8 +126,11 @@ builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<ITaxonomyService, TaxonomyService>();
 builder.Services.AddScoped<IDocumentService, DocumentService>();
 builder.Services.AddScoped<IAdminService, AdminService>();
+builder.Services.AddScoped<IQnaAnalyticsService, QnaAnalyticsService>();
 
 // ─── Infrastructure Services ──────────────────────────────────────
+builder.Services.Configure<StorageOptions>(
+    builder.Configuration.GetSection(StorageOptions.SectionName));
 builder.Services.AddScoped<IPdfProcessingService, PdfProcessingService>();
 builder.Services.AddScoped<IPdfStorageService, LocalPdfStorageService>();
 builder.Services.AddScoped<IEmbeddingService, OpenAIEmbeddingService>();
@@ -176,13 +179,21 @@ var app = builder.Build();
 
 var loggerFactory = app.Services.GetRequiredService<ILoggerFactory>();
 var logger = loggerFactory.CreateLogger("Startup");
-try
+// Apagado por defecto: en un ambiente real, sembrar sin querer sobre una BD vacía crearía una
+// empresa/cuenta falsa con password conocida (ver DbSeeder). Se habilita explícitamente con
+// Seed:Enabled=true (junto a los valores reales Seed:CompanyName/AdminEmail/etc.) para el
+// bootstrap único del primer tenant real; es seguro dejarlo encendido después, ya que el propio
+// seeder se salta si la tabla Empresas ya tiene filas.
+if (builder.Configuration.GetValue<bool>("Seed:Enabled"))
 {
-    await DbSeeder.SeedAsync(app.Services);
-}
-catch (Exception ex)
-{
-    logger.LogError(ex, "DbSeeder falló. La API continúa sin datos de prueba.");
+    try
+    {
+        await DbSeeder.SeedAsync(app.Services);
+    }
+    catch (Exception ex)
+    {
+        logger.LogError(ex, "DbSeeder falló. La API continúa sin datos de prueba.");
+    }
 }
 
 if (app.Environment.IsDevelopment())

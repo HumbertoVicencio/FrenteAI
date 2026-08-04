@@ -83,6 +83,15 @@ public class DocumentService : IDocumentService
             var ruta = await _storage.SaveAsync(fileName, pdfStream, ct);
             var version = new DocumentVersion(documento.Id, nuevaVersionNum, ruta, usuarioId);
             documento.Versiones.Add(version);
+            // documento ya existía (se cargó de la BD, estado Unchanged) — a diferencia de
+            // UploadAsync (documento nuevo, Added, cuya cascada marca correctamente Added a
+            // toda su gráfica de hijos nuevos), acá EF Core no tiene cómo inferir que esta
+            // versión es nueva: su clave (Guid) ya viene asignada por el constructor
+            // (EntityBase), así que el fixup por navegación la marcaba Modified en vez de
+            // Added — un UPDATE contra una fila que no existe, 0 filas afectadas,
+            // DbUpdateConcurrencyException. Agregarla explícitamente al DbSet fuerza el estado
+            // correcto sin depender de esa inferencia.
+            _db.DocumentoVersiones.Add(version);
             await _db.SaveChangesAsync(ct);
             await transaction.CommitAsync(ct);
             return await GetByIdAsync(documento.Id, ct);
@@ -111,7 +120,15 @@ public class DocumentService : IDocumentService
 
     public async Task<List<PendingDocumentDto>> GetPendientesAsync(CancellationToken ct = default)
     {
-        return await _db.DocumentoVersiones.Where(v => v.Estado == VersionStatus.Pending)
+        // El query filter global de Document (aislamiento por tenant) NO se aplica acá: EF Core
+        // no lo propaga a través de una navegación requerida (Documento) llegada desde una
+        // consulta cuya raíz es DocumentoVersiones, que no tiene filtro propio. Se repite
+        // explícito el mismo chequeo Empresa/Faena que ya define AppDbContext.OnModelCreating —
+        // sin esto, un validador veía pendientes de cualquier faena de la empresa.
+        return await _db.DocumentoVersiones
+            .Where(v => v.Estado == VersionStatus.Pending
+                     && v.Documento.EmpresaId == _tenant.EmpresaActualId
+                     && (v.Documento.FaenaId == null || v.Documento.FaenaId == _tenant.FaenaActualId))
             .Include(v => v.Documento).ThenInclude(d => d.Categoria)
             .Include(v => v.Documento).ThenInclude(d => d.Equipo)
             .Include(v => v.Documento).ThenInclude(d => d.DocumentoComponentes)
@@ -135,7 +152,15 @@ public class DocumentService : IDocumentService
 
         try
         {
+            // Mismo hueco que GetPendientesAsync/BuscarDocumentosAprobadosAsync: el filtro
+            // global de Document no se propaga a través del Include desde una raíz
+            // (DocumentoVersiones) sin filtro propio. Sin este chequeo explícito, un validador
+            // podía aprobar/rechazar una versión de OTRA empresa con solo conocer su GUID —
+            // acá el impacto es peor que en un listado (una escritura cross-tenant, no solo
+            // datos visibles de más).
             var version = await _db.DocumentoVersiones.Include(v => v.Documento)
+                .Where(v => v.Documento.EmpresaId == _tenant.EmpresaActualId
+                         && (v.Documento.FaenaId == null || v.Documento.FaenaId == _tenant.FaenaActualId))
                 .FirstOrDefaultAsync(v => v.Id == versionId, ct)
                 ?? throw new KeyNotFoundException($"Versión {versionId} no encontrada.");
 
@@ -175,7 +200,10 @@ public class DocumentService : IDocumentService
     public async Task<DocumentVersionDto> RechazarAsync(Guid versionId, ApproveRejectRequest request,
         Guid validadorId, CancellationToken ct = default)
     {
+        // Mismo chequeo explícito que AprobarAsync — ver comentario ahí.
         var version = await _db.DocumentoVersiones.Include(v => v.Documento)
+            .Where(v => v.Documento.EmpresaId == _tenant.EmpresaActualId
+                     && (v.Documento.FaenaId == null || v.Documento.FaenaId == _tenant.FaenaActualId))
             .FirstOrDefaultAsync(v => v.Id == versionId, ct)
             ?? throw new KeyNotFoundException($"Versión {versionId} no encontrada.");
         version.Rechazar(validadorId, request.Notas ?? "Rechazada sin comentarios.");
@@ -187,10 +215,14 @@ public class DocumentService : IDocumentService
         DateTime? desde = null, CancellationToken ct = default)
     {
         // Solo documentos activos (Approved). Archived/Rejected se excluyen de la Biblioteca.
-        // Sin IgnoreQueryFilters(): el único query filter de Document es el de aislamiento
-        // por tenant (Empresa/Faena) — quitarlo acá filtraba documentos de TODAS las
-        // empresas a cualquier usuario autenticado.
+        // El query filter global de Document (aislamiento Empresa/Faena) NO se aplica acá: EF
+        // Core no lo propaga a través de una navegación requerida (Documento) llegada desde una
+        // raíz de consulta (DocumentoVersiones) sin filtro propio — se repite explícito el mismo
+        // chequeo. Sin esto, un técnico veía manuales de cualquier faena de la empresa al
+        // sincronizar, sin importar cuál tuviera activa.
         var query = _db.DocumentoVersiones
+            .Where(v => v.Documento.EmpresaId == _tenant.EmpresaActualId
+                     && (v.Documento.FaenaId == null || v.Documento.FaenaId == _tenant.FaenaActualId))
             .Include(v => v.Documento).ThenInclude(d => d.DocumentoComponentes)
             .ThenInclude(dc => dc.Componente).AsQueryable();
 
@@ -225,14 +257,17 @@ public class DocumentService : IDocumentService
 
     public async Task<List<ApprovedDocumentDto>> BuscarDocumentosAprobadosAsync(string? queryText, CancellationToken ct = default)
     {
-        // Sin IgnoreQueryFilters(): mismo motivo que GetDocumentosParaSincronizarAsync — el
-        // query filter de Document es el aislamiento por tenant, no debe saltarse acá.
+        // Mismo motivo que GetDocumentosParaSincronizarAsync: el query filter global de Document
+        // no se propaga a través del Include desde una raíz (DocumentoVersiones) sin filtro
+        // propio, así que se repite explícito acá.
         var query = _db.DocumentoVersiones
             .Include(v => v.Documento).ThenInclude(d => d.DocumentoComponentes)
             .ThenInclude(dc => dc.Componente)
             .Include(v => v.Documento).ThenInclude(d => d.Categoria)
             .Include(v => v.Documento).ThenInclude(d => d.Equipo)
-            .Where(v => v.Estado == VersionStatus.Approved)
+            .Where(v => v.Estado == VersionStatus.Approved
+                     && v.Documento.EmpresaId == _tenant.EmpresaActualId
+                     && (v.Documento.FaenaId == null || v.Documento.FaenaId == _tenant.FaenaActualId))
             .AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(queryText))
@@ -290,6 +325,7 @@ public class DocumentService : IDocumentService
     {
         var documentos = await _db.Documentos
             .Include(d => d.Equipo)
+            .Include(d => d.Categoria)
             .Include(d => d.DocumentoComponentes).ThenInclude(dc => dc.Componente)
             .Include(d => d.Versiones)
             .OrderByDescending(d => d.Versiones.Max(v => v.FechaCreacion))
@@ -297,27 +333,74 @@ public class DocumentService : IDocumentService
             .ToListAsync(ct);
 
         return documentos
-            .Select(d => new AdminDocumentoDto
+            .Select(d =>
             {
-                Id = d.Id,
-                FileName = d.NombreArchivo,
-                Title = d.Titulo,
-                EquipmentName = d.Equipo.Nombre,
-                ComponentNames = string.Join(", ",
-                    d.DocumentoComponentes.Select(dc => dc.Componente.Nombre)),
-                UploadDate = d.Versiones.Min(v => v.FechaCreacion),
-                Status = d.Versiones.Any(v => v.Estado == VersionStatus.Approved)
-                    ? "Activo"
-                    : d.Versiones.Any(v => v.Estado == VersionStatus.Archived)
-                        ? "Obsoleto"
-                        : "Pendiente",
-                VersionId = d.Versiones
-                    .OrderByDescending(v => v.NumeroVersion)
-                    .Select(v => v.Id)
-                    .FirstOrDefault(),
-                VersionNumber = d.Versiones.Max(v => v.NumeroVersion)
+                // La versión "activa" es la Approved vigente (a lo sumo una a la vez, ver
+                // AprobarAsync), no simplemente la de mayor número — antes, al subir una nueva
+                // versión (Pending), la tarjeta la mostraba de inmediato como "VERSIÓN ACTIVA"
+                // (con la fecha de hoy) como si ya hubiera pasado la validación, cuando la
+                // versión realmente vigente seguía siendo la anterior, ya aprobada.
+                var ultimaVersion = d.Versiones.FirstOrDefault(v => v.Estado == VersionStatus.Approved)
+                    ?? d.Versiones.OrderByDescending(v => v.NumeroVersion).First();
+                return new AdminDocumentoDto
+                {
+                    Id = d.Id,
+                    FileName = d.NombreArchivo,
+                    Title = d.Titulo,
+                    EquipmentCode = d.Equipo.Codigo,
+                    EquipmentName = d.Equipo.Nombre,
+                    CategoryName = d.Categoria.Nombre,
+                    ComponentNames = string.Join(", ",
+                        d.DocumentoComponentes.Select(dc => dc.Componente.Nombre)),
+                    UploadDate = d.Versiones.Min(v => v.FechaCreacion),
+                    Status = d.Versiones.Any(v => v.Estado == VersionStatus.Approved)
+                        ? "Activo"
+                        : d.Versiones.Any(v => v.Estado == VersionStatus.Archived)
+                            ? "Obsoleto"
+                            : "Pendiente",
+                    VersionId = ultimaVersion.Id,
+                    VersionNumber = ultimaVersion.NumeroVersion,
+                    // Fecha en que la versión activa entró en vigencia: la de validación si ya
+                    // fue aprobada/rechazada/archivada, o la de carga si sigue pendiente.
+                    ActiveVersionDate = ultimaVersion.FechaValidacion ?? ultimaVersion.FechaCreacion
+                };
             })
             .ToList();
+    }
+
+    public async Task<List<DocumentVersionDto>> ObtenerHistorialVersionesAsync(Guid documentoId, CancellationToken ct = default)
+    {
+        var versiones = await _db.DocumentoVersiones
+            .Where(v => v.DocumentoId == documentoId)
+            .OrderByDescending(v => v.NumeroVersion)
+            .ToListAsync(ct);
+
+        // DocumentVersion no tiene navegación EF a User (solo los Guid de EntityBase/ValidadorId) —
+        // se resuelven los nombres a mano en vez de tocar el mapeo de AutoMapper de DocumentVersionDto,
+        // que otros consumidores (GetByIdAsync/AprobarAsync/RechazarAsync) dejan deliberadamente en null.
+        var usuarioIds = versiones
+            .SelectMany(v => new[] { v.UsuarioCreadorId, v.ValidadorId })
+            .Where(id => id.HasValue)
+            .Select(id => id!.Value)
+            .Distinct()
+            .ToList();
+        var nombresPorId = await _db.Usuarios
+            .Where(u => usuarioIds.Contains(u.Id))
+            .ToDictionaryAsync(u => u.Id, u => u.NombreCompleto, ct);
+
+        return versiones.Select(v => new DocumentVersionDto
+        {
+            Id = v.Id,
+            VersionNumber = v.NumeroVersion,
+            Status = v.Estado.ToString(),
+            NotasValidacion = v.NotasValidacion,
+            CreatedAt = v.FechaCreacion,
+            CreatedBy = v.UsuarioCreadorId.HasValue && nombresPorId.TryGetValue(v.UsuarioCreadorId.Value, out var creador)
+                ? creador : "Desconocido",
+            ValidationDate = v.FechaValidacion,
+            ValidatedBy = v.ValidadorId.HasValue && nombresPorId.TryGetValue(v.ValidadorId.Value, out var validador)
+                ? validador : null
+        }).ToList();
     }
 
     public async Task MarcarRagComoObsoletoAsync(Guid documentoId, Guid usuarioId, CancellationToken ct = default)
@@ -362,6 +445,33 @@ public class DocumentService : IDocumentService
         version.Reactivar(usuarioId);
 
         await _db.SaveChangesAsync(ct);
+    }
+
+    // Reencola en el canal de ingesta TODOS los documentos ya aprobados/indexados de la
+    // empresa actual, para que DocumentIngestionWorker los re-fragmente e re-indexe con la
+    // config de chunking vigente (ej. tras reducir maxPalabras para citas más precisas en el
+    // chat). Reutiliza el mismo pipeline de siempre (ProcesarDocumentoAsync busca la versión
+    // Approved actual) — no hay lógica de reindexación separada. Como los nuevos chunks nunca
+    // son MENOS que los actuales (solo se reduce el tamaño, nunca se agranda), el upsert por
+    // id "{namespace}_chunk{i}" sobrescribe todo lo existente sin dejar vectores huérfanos.
+    public async Task<int> ReencolarTodosParaReindexacionAsync(CancellationToken ct = default)
+    {
+        var documentoIds = await _db.DocumentoVersiones
+            .IgnoreQueryFilters()
+            .Where(v => v.Estado == VersionStatus.Approved
+                     && v.VectorNamespaceId != null
+                     && v.Documento.EmpresaId == _tenant.EmpresaActualId)
+            .Select(v => v.DocumentoId)
+            .ToListAsync(ct);
+
+        foreach (var documentoId in documentoIds)
+            await _ingestionChannel.WriteAsync(documentoId, ct);
+
+        _logger.LogInformation(
+            "Reindexación masiva: {Count} documentos reencolados para Empresa={EmpresaId}",
+            documentoIds.Count, _tenant.EmpresaActualId);
+
+        return documentoIds.Count;
     }
 
     private static void ValidarPdf(Stream stream, string fileName)

@@ -14,6 +14,8 @@ public interface IDocumentService
     Task<Stream> GetPdfStreamAsync(Guid versionId, CancellationToken ct = default);
     Task<Stream> GetPdfStreamByDocumentoIdAsync(Guid documentoId, CancellationToken ct = default);
     Task<List<AdminDocumentoDto>> ObtenerTodosParaAdminAsync(int skip = 0, int take = 50, CancellationToken ct = default);
+    Task<List<DocumentVersionDto>> ObtenerHistorialVersionesAsync(Guid documentoId, CancellationToken ct = default);
     Task MarcarRagComoObsoletoAsync(Guid documentoId, Guid usuarioId, CancellationToken ct = default);
     Task ReactivarRagAsync(Guid documentoId, Guid usuarioId, CancellationToken ct = default);
+    Task<int> ReencolarTodosParaReindexacionAsync(CancellationToken ct = default);
 }

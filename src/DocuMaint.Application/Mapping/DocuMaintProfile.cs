@@ -39,6 +39,13 @@ public class DocuMaintProfile : Profile
             .ForMember(d => d.DocumentCount, o => o.MapFrom(s => s.DocumentoComponentes.Count(dc => dc.Documento.Activo)));
 
         CreateMap<Document, DocumentDto>()
+            .ForMember(d => d.Title, o => o.MapFrom(s => s.Titulo))
+            .ForMember(d => d.FileName, o => o.MapFrom(s => s.NombreArchivo))
+            .ForMember(d => d.SizeBytes, o => o.MapFrom(s => s.TamanoBytes))
+            .ForMember(d => d.IsActive, o => o.MapFrom(s => s.Activo))
+            .ForMember(d => d.CreatedAt, o => o.MapFrom(s => s.FechaCreacion))
+            .ForMember(d => d.CategoryId, o => o.MapFrom(s => s.CategoriaId))
+            .ForMember(d => d.EquipmentId, o => o.MapFrom(s => s.EquipoId))
             .ForMember(d => d.CategoryName, o => o.MapFrom(s => s.Categoria.Nombre))
             .ForMember(d => d.EquipmentCode, o => o.MapFrom(s => s.Equipo.Codigo))
             .ForMember(d => d.EquipmentName, o => o.MapFrom(s => s.Equipo.Nombre))
@@ -48,7 +55,14 @@ public class DocuMaintProfile : Profile
             .ForMember(d => d.VersionHistory, o => o.Ignore());
 
         CreateMap<DocumentVersion, DocumentVersionDto>()
+            .ForMember(d => d.VersionNumber, o => o.MapFrom(s => s.NumeroVersion))
             .ForMember(d => d.Status, o => o.MapFrom(s => s.Estado.ToString()))
+            .ForMember(d => d.CreatedAt, o => o.MapFrom(s => s.FechaCreacion))
+            .ForMember(d => d.ValidationDate, o => o.MapFrom(s => s.FechaValidacion))
+            // CreatedBy/ValidatedBy quedan deliberadamente en null acá (requieren resolver el
+            // nombre del Usuario por Id, que este mapeo simple no hace) — los consumidores que
+            // sí necesitan esos nombres reales los resuelven a mano (ver
+            // DocumentService.ObtenerHistorialVersionesAsync).
             .ForMember(d => d.CreatedBy, o => o.Ignore())
             .ForMember(d => d.ValidatedBy, o => o.Ignore());
 

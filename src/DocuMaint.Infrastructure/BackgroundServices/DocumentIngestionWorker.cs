@@ -94,7 +94,13 @@ public class DocumentIngestionWorker : BackgroundService
             _logger.LogInformation("[Worker] Texto extraído: {Chars} caracteres", textoCompleto?.Length ?? 0);
 
             _logger.LogInformation("[Worker] Paso 3/7: Fragmentando texto");
-            var chunks = pdfProcessor.Fragmentar(textoCompleto ?? string.Empty, maxPalabras: 1500, solapamiento: 200);
+            // Antes 1500/200: chunks de ~9.000 caracteres que cubrían demasiados temas del
+            // manual a la vez, así que un mismo chunk terminaba ganando la búsqueda vectorial
+            // para preguntas muy distintas — y como QnaController solo muestra los primeros 300
+            // caracteres del chunk ganador como "fragmento citado", el técnico veía siempre el
+            // mismo extracto sin importar la pregunta. Chunks más chicos y focalizados mejoran
+            // la precisión de la búsqueda y hacen que la cita mostrada sea representativa.
+            var chunks = pdfProcessor.Fragmentar(textoCompleto ?? string.Empty, maxPalabras: 350, solapamiento: 50);
             
             if (chunks.Count == 0)
             {

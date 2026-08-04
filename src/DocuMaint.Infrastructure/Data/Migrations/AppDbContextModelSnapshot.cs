@@ -17,7 +17,7 @@ namespace DocuMaint.Infrastructure.Data.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.28")
+                .HasAnnotation("ProductVersion", "8.0.29")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -183,6 +183,10 @@ namespace DocuMaint.Infrastructure.Data.Migrations
                     b.HasIndex("FaenaId");
 
                     b.HasIndex("UsuarioCreadorId");
+
+                    b.HasIndex("EmpresaId", "Titulo")
+                        .IsUnique()
+                        .HasFilter("[Activo] = 1");
 
                     b.HasIndex("EmpresaId", "FaenaId", "CategoriaId", "EquipoId");
 
@@ -411,6 +415,80 @@ namespace DocuMaint.Infrastructure.Data.Migrations
                         .IsUnique();
 
                     b.ToTable("Faenas", (string)null);
+                });
+
+            modelBuilder.Entity("DocuMaint.Domain.Entities.QnaQueryDocumentoCitado", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("DocumentoId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("DocumentoTitulo")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<Guid>("QnaQueryLogId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DocumentoId");
+
+                    b.HasIndex("QnaQueryLogId");
+
+                    b.ToTable("QnaQueryDocumentosCitados", (string)null);
+                });
+
+            modelBuilder.Entity("DocuMaint.Domain.Entities.QnaQueryLog", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("Activo")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<Guid?>("ComponenteId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("EmpresaId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("EquipoId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("FaenaId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("FechaCreacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("FechaModificacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("FueRespondida")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid?>("UsuarioCreadorId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("UsuarioId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("UsuarioModificadorId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EmpresaId", "FaenaId", "FechaCreacion");
+
+                    b.ToTable("QnaQueryLogs", (string)null);
                 });
 
             modelBuilder.Entity("DocuMaint.Domain.Entities.User", b =>
@@ -642,6 +720,17 @@ namespace DocuMaint.Infrastructure.Data.Migrations
                     b.Navigation("Empresa");
                 });
 
+            modelBuilder.Entity("DocuMaint.Domain.Entities.QnaQueryDocumentoCitado", b =>
+                {
+                    b.HasOne("DocuMaint.Domain.Entities.QnaQueryLog", "QnaQueryLog")
+                        .WithMany("DocumentosCitados")
+                        .HasForeignKey("QnaQueryLogId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("QnaQueryLog");
+                });
+
             modelBuilder.Entity("DocuMaint.Domain.Entities.User", b =>
                 {
                     b.HasOne("DocuMaint.Domain.Entities.Empresa", "Empresa")
@@ -708,6 +797,11 @@ namespace DocuMaint.Infrastructure.Data.Migrations
                     b.Navigation("Documentos");
 
                     b.Navigation("Equipos");
+                });
+
+            modelBuilder.Entity("DocuMaint.Domain.Entities.QnaQueryLog", b =>
+                {
+                    b.Navigation("DocumentosCitados");
                 });
 
             modelBuilder.Entity("DocuMaint.Domain.Entities.User", b =>

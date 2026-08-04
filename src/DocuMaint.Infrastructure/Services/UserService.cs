@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using AutoMapper;
 using AutoMapper.QueryableExtensions;
+using DocuMaint.Application.DTOs.Faena;
 using DocuMaint.Application.DTOs.Usuario;
 using DocuMaint.Application.Interfaces;
 using DocuMaint.Infrastructure.Auth;
@@ -159,6 +160,44 @@ public class UserService : IUserService
                 Role = f.Rol.ToString()
             }).ToList()
         };
+    }
+
+    // Usado por la pantalla "Selecciona tu faena" (post-login / cambio desde el drawer en el
+    // cliente Android): a diferencia de FaenasController (SysAdmin/AdminEmpresa únicamente),
+    // esto solo devuelve las faenas asignadas al propio usuario autenticado. IgnoreQueryFilters()
+    // es necesario porque el filtro global de Document depende de FaenaActualId, que en este
+    // punto del flujo (usuario multi-faena antes de elegir) todavía es null — sin esto,
+    // DocumentCount daría 0 para cualquier faena con documentos reales.
+    public async Task<List<FaenaDto>> ObtenerFaenasAsignadasAsync(Guid usuarioId, CancellationToken ct = default)
+    {
+        var faenaIds = await _db.UsuariosFaenas
+            .Where(uf => uf.UsuarioId == usuarioId)
+            .Select(uf => uf.FaenaId)
+            .Distinct()
+            .ToListAsync(ct);
+
+        var faenas = await _db.Faenas.IgnoreQueryFilters()
+            .Include(f => f.Empresa)
+            .Where(f => faenaIds.Contains(f.Id) && f.Activo)
+            .OrderBy(f => f.Nombre)
+            .ProjectTo<FaenaDto>(_mapper.ConfigurationProvider)
+            .ToListAsync(ct);
+
+        // El DocumentCount que trae el mapeo de FaenaDto (Faena.Documentos.Count) solo cuenta
+        // documentos con FaenaId asignado exactamente a esa faena — un documento con FaenaId
+        // null es "compartido" (visible en cualquier faena de la empresa, mismo criterio que el
+        // filtro global de Document en AppDbContext) y quedaba fuera de ese conteo. Se recalcula
+        // acá para que coincida con lo que el usuario realmente ve al elegir esa faena.
+        for (var i = 0; i < faenas.Count; i++)
+        {
+            var faena = faenas[i];
+            var count = await _db.Documentos.IgnoreQueryFilters()
+                .CountAsync(d => d.FaenaId == faena.Id
+                    || (d.FaenaId == null && d.EmpresaId == faena.EmpresaId), ct);
+            faenas[i] = faena with { DocumentCount = count };
+        }
+
+        return faenas;
     }
 
     public async Task<List<UsuarioAdminDto>> GetUsuariosByEmpresaAsync(Guid empresaId, CancellationToken ct = default)

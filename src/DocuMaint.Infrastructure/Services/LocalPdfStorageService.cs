@@ -1,5 +1,6 @@
 using DocuMaint.Application.Interfaces;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 
 namespace DocuMaint.Infrastructure.Services;
 
@@ -8,10 +9,12 @@ public class LocalPdfStorageService : IPdfStorageService
     private readonly string _basePath;
     private readonly ILogger<LocalPdfStorageService> _logger;
 
-    public LocalPdfStorageService(ILogger<LocalPdfStorageService> logger)
+    public LocalPdfStorageService(IOptions<StorageOptions> options, ILogger<LocalPdfStorageService> logger)
     {
         _logger = logger;
-        _basePath = Path.Combine(Directory.GetCurrentDirectory(), "uploads");
+        _basePath = string.IsNullOrWhiteSpace(options.Value.BasePath)
+            ? Path.Combine(Directory.GetCurrentDirectory(), "uploads")
+            : options.Value.BasePath;
         Directory.CreateDirectory(_basePath);
     }
 

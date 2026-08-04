@@ -21,6 +21,8 @@ public class AppDbContext : DbContext
     public DbSet<DocumentComponent> DocumentosComponentes => Set<DocumentComponent>();
     public DbSet<DocumentVersion> DocumentoVersiones => Set<DocumentVersion>();
     public DbSet<UsuarioFaena> UsuariosFaenas => Set<UsuarioFaena>();
+    public DbSet<QnaQueryLog> QnaQueryLogs => Set<QnaQueryLog>();
+    public DbSet<QnaQueryDocumentoCitado> QnaQueryDocumentosCitados => Set<QnaQueryDocumentoCitado>();
 
     public AppDbContext(DbContextOptions<AppDbContext> options, ITenantProvider tenantProvider)
         : base(options)
@@ -42,8 +44,14 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<Category>().HasQueryFilter(c =>
             c.EmpresaId == _tenantProvider.EmpresaActualId && c.Activo);
 
+        // FaenaActualId null (usuario multi-faena antes de elegir, o contexto admin sin faena
+        // específica) deja pasar equipos de cualquier faena de la empresa — mismo criterio
+        // null-safe que ya usa Document más abajo. Antes esto NO comprobaba FaenaId en
+        // absoluto: un técnico con acceso a 2+ faenas veía siempre el equipamiento completo
+        // de la empresa sin importar cuál tuviera activa.
         modelBuilder.Entity<Equipment>().HasQueryFilter(e =>
-            e.EmpresaId == _tenantProvider.EmpresaActualId && e.Activo);
+            e.EmpresaId == _tenantProvider.EmpresaActualId && e.Activo
+            && (_tenantProvider.FaenaActualId == null || e.FaenaId == _tenantProvider.FaenaActualId));
 
         modelBuilder.Entity<Component>().HasQueryFilter(c =>
             c.EmpresaId == _tenantProvider.EmpresaActualId && c.Activo);
