@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Marca "Perno" (Fase 12 — reemplaza el "frente de mina"/cerro por el ícono elegido del
+    logo-refresh: cabeza de perno hexagonal con un sensor al centro), tratamiento monocromo
+    de Señalética Industrial. Se usa con Icon(tint=...) — el color se resuelve en runtime con
+    SignageColors.*.Signal (naranja óxido en claro, ámbar en oscuro), así que un mismo XML
+    sirve para ambos temas sin necesitar variantes. Sin fillColor (solo stroke): un tint
+    aplana igual un fill sólido que un trazo, y el trazo reproduce fielmente el mock de
+    referencia (hexágono + sensor + marcas de lectura), no un mero relleno.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp"
+    android:height="84dp"
+    android:viewportWidth="64"
+    android:viewportHeight="84">
+
+    <!-- Cabeza de perno (hexágono) -->
+    <path
+        android:pathData="M32,10 L56,26 L56,58 L32,74 L8,58 L8,26 Z"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="7"
+        android:strokeLineJoin="round" />
+
+    <!-- Sensor al centro -->
+    <path
+        android:pathData="M20,42 A12,12 0 1 0 44,42 A12,12 0 1 0 20,42 Z"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="4.2" />
+
+    <!-- Marcas de lectura del sensor -->
+    <path
+        android:pathData="M32,20 L32,28 M32,56 L32,64 M10,42 L18,42 M46,42 L54,42"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="4.2"
+        android:strokeLineCap="round"
+        android:strokeAlpha="0.7" />
+</vector>

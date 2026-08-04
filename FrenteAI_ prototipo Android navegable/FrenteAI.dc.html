@@ -1,0 +1,1855 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics><meta name="design_doc_mode" content="canvas"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+--desk:#D9D5CD;--desk-ink:#3A3630;--desk-line:rgba(20,18,16,.16);--frame:#B8B2A8;
+--bg:#F2F0EB;--panel:#FFFFFF;--panel-2:#E7E3DB;
+--ink:#141210;--ink-2:#57514A;--ink-3:#66605A;
+--line:rgba(20,18,16,.13);--line-2:rgba(20,18,16,.28);
+--signal:#A94F00;--signal-ink:#FFFFFF;--signal-soft:rgba(169,79,0,.10);
+--ai:#1C5C7A;--ai-soft:rgba(28,92,122,.10);
+--ok:#1E6B45;--ok-soft:rgba(30,107,69,.10);
+--warn:#8A5A00;--bad:#A32D1F;--ok-ink:#FFFFFF;--bad-ink:#FFFFFF;
+--paper:#FFFFFF;--paper-ink:#141210;--paper-2:#EFEDE8;
+}
+.dark{
+--desk:#0C0B0A;--desk-ink:#CFC9C0;--desk-line:rgba(244,241,235,.14);--frame:#2A2825;
+--bg:#141312;--panel:#1C1B19;--panel-2:#262421;
+--ink:#F4F1EB;--ink-2:#ADA69D;--ink-3:#938C82;
+--line:rgba(244,241,235,.14);--line-2:rgba(244,241,235,.30);
+--signal:#FF9524;--signal-ink:#1A1408;--signal-soft:rgba(255,149,36,.14);
+--ai:#77C4E4;--ai-soft:rgba(119,196,228,.14);
+--ok:#5CC98F;--ok-soft:rgba(92,201,143,.14);
+--warn:#E3AC42;--bad:#FF8574;--ok-ink:#0C1A13;--bad-ink:#2A0C06;
+--paper:#191A1C;--paper-ink:#E9E7E3;--paper-2:#232527;
+}
+body{margin:0;background:#D9D5CD;font-family:'IBM Plex Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--signal);text-decoration:none}
+a:hover{color:var(--ink)}
+@keyframes faiBar{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+@keyframes faiIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes faiSlide{from{transform:translateX(-100%)}to{transform:none}}
+</style></helmet>
+
+<div class="{{ themeClass }}" style="--signal-override:0;min-height:100vh;background:var(--desk);color:var(--desk-ink);padding:36px 40px 60px;display:flex;flex-wrap:wrap;gap:36px;align-items:flex-start;font-family:'IBM Plex Sans',system-ui,sans-serif">
+
+  <div style="width:258px;flex:none;display:flex;flex-direction:column;gap:26px">
+    <div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <svg viewBox="0 0 64 84" style="width:28px;height:37px;display:block;flex:none"><g fill="var(--signal)"><path d="M25 26 L8 67 A36 36 0 0 0 56 67 L39 26 Z"></path><circle cx="32" cy="19" r="7"></circle><path d="M26.91 13.91 L23.02 10.02 L21.18 8.18 L25.07 12.07 Z" opacity=".6"></path><path d="M30.7 6 L33.3 6 L33.3 12 L30.7 12 Z" opacity=".6"></path><path d="M37.09 13.91 L40.98 10.02 L42.82 8.18 L38.93 12.07 Z" opacity=".6"></path></g></svg>
+        <div style="font:800 25px/1 Archivo,sans-serif;letter-spacing:-.02em;color:var(--desk-ink)">FRENTE<span style="color:var(--signal)">AI</span></div>
+      </div>
+      <div style="margin-top:10px;font:500 10px/1.5 'IBM Plex Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--desk-ink);opacity:.55">Asistente técnico de faena<br>Prototipo Android · v0.9</div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div style="font:600 10px/1 'IBM Plex Mono',monospace;letter-spacing:.16em;text-transform:uppercase;opacity:.5">Controles</div>
+      <div style="display:flex;border:1px solid var(--desk-line);border-radius:3px;overflow:hidden">
+        <sc-if value="{{ isLight }}" hint-placeholder-val="{{ true }}"><button onClick="{{ setLight }}" style="flex:1;height:38px;border:0;background:var(--desk-ink);color:var(--desk);font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.1em;cursor:pointer">CLARO</button><button onClick="{{ setDark }}" style="flex:1;height:38px;border:0;background:transparent;color:var(--desk-ink);font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.1em;cursor:pointer;opacity:.6">OSCURO</button></sc-if>
+        <sc-if value="{{ isDark }}"><button onClick="{{ setLight }}" style="flex:1;height:38px;border:0;background:transparent;color:var(--desk-ink);font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.1em;cursor:pointer;opacity:.6">CLARO</button><button onClick="{{ setDark }}" style="flex:1;height:38px;border:0;background:var(--desk-ink);color:var(--desk);font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.1em;cursor:pointer">OSCURO</button></sc-if>
+      </div>
+      <button onClick="{{ toggleOnline }}" style="height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:transparent;border:1px solid var(--desk-line);border-radius:3px;cursor:pointer;color:var(--desk-ink);font-family:inherit">
+        <span style="font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.1em">CONEXIÓN</span>
+        <sc-if value="{{ online }}" hint-placeholder-val="{{ true }}"><span style="display:flex;align-items:center;gap:7px;font:600 12px 'IBM Plex Sans'"><span style="width:8px;height:8px;background:var(--ok)"></span>En red</span></sc-if>
+        <sc-if value="{{ offline }}"><span style="display:flex;align-items:center;gap:7px;font:600 12px 'IBM Plex Sans'"><span style="width:8px;height:8px;background:var(--warn)"></span>Sin señal</span></sc-if>
+      </button>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div style="font:600 10px/1 'IBM Plex Mono',monospace;letter-spacing:.16em;text-transform:uppercase;opacity:.5">Vista de rol</div>
+      <div style="display:flex;border:1px solid var(--desk-line);border-radius:3px;overflow:hidden">
+        <sc-if value="{{ isTec }}" hint-placeholder-val="{{ true }}"><button onClick="{{ setRolTec }}" style="flex:1;height:38px;border:0;background:var(--signal);color:var(--signal-ink);font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.06em;cursor:pointer">TÉCNICO</button><button onClick="{{ setRolAdmin }}" style="flex:1;height:38px;border:0;background:transparent;color:var(--desk-ink);font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.06em;cursor:pointer;opacity:.6">ADMIN</button></sc-if>
+        <sc-if value="{{ isAdmin }}"><button onClick="{{ setRolTec }}" style="flex:1;height:38px;border:0;background:transparent;color:var(--desk-ink);font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.06em;cursor:pointer;opacity:.6">TÉCNICO</button><button onClick="{{ setRolAdmin }}" style="flex:1;height:38px;border:0;background:var(--signal);color:var(--signal-ink);font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.06em;cursor:pointer">ADMIN</button></sc-if>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div style="font:600 10px/1 'IBM Plex Mono',monospace;letter-spacing:.16em;text-transform:uppercase;opacity:.5">Terreno</div>
+      <sc-for list="{{ index }}" as="it" hint-placeholder-count="7">
+        <button onClick="{{ it.go }}" style="display:flex;align-items:center;gap:10px;height:36px;padding:0 8px;background:transparent;border:0;border-left:3px solid transparent;cursor:pointer;text-align:left;font-family:inherit;color:var(--desk-ink);width:100%">
+          <sc-if value="{{ it.on }}"><span style="position:absolute;margin-left:-11px;width:3px;height:36px;background:var(--signal)"></span></sc-if>
+          <span style="font:500 10px 'IBM Plex Mono',monospace;opacity:.45">{{ it.num }}</span>
+          <sc-if value="{{ it.on }}"><span style="font:600 13px 'IBM Plex Sans'">{{ it.label }}</span></sc-if>
+          <sc-if value="{{ it.off }}"><span style="font:400 13px 'IBM Plex Sans';opacity:.65">{{ it.label }}</span></sc-if>
+        </button>
+      </sc-for>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div style="font:600 10px/1 'IBM Plex Mono',monospace;letter-spacing:.16em;text-transform:uppercase;opacity:.5">Oficina</div>
+      <sc-for list="{{ indexAdmin }}" as="it" hint-placeholder-count="6">
+        <button onClick="{{ it.go }}" style="display:flex;align-items:center;gap:10px;height:36px;padding:0 8px;background:transparent;border:0;border-left:3px solid transparent;cursor:pointer;text-align:left;font-family:inherit;color:var(--desk-ink);width:100%">
+          <sc-if value="{{ it.on }}"><span style="position:absolute;margin-left:-11px;width:3px;height:36px;background:var(--signal)"></span></sc-if>
+          <span style="font:500 10px 'IBM Plex Mono',monospace;opacity:.45">{{ it.num }}</span>
+          <sc-if value="{{ it.on }}"><span style="font:600 13px 'IBM Plex Sans'">{{ it.label }}</span></sc-if>
+          <sc-if value="{{ it.off }}"><span style="font:400 13px 'IBM Plex Sans';opacity:.65">{{ it.label }}</span></sc-if>
+        </button>
+      </sc-for>
+    </div>
+
+    <div style="border-top:1px solid var(--desk-line);padding-top:16px;font:400 11px/1.7 'IBM Plex Mono',monospace;opacity:.55">
+      Targets ≥ 64 px (uso con guantes)<br>Contraste AA en ambos temas<br>Todo el texto en español (CL)
+    </div>
+  </div>
+
+  <div style="flex:none;width:428px">
+  <x-import component-from-global-scope="AndroidDevice" from="./android-frame.jsx" dark="{{ isDark }}" bg="var(--bg)" frame="var(--frame)" hint-size="428px,908px">
+
+    <sc-if value="{{ sLogin }}">
+    <div style="height:100%;background:var(--bg);display:flex;flex-direction:column;position:relative;overflow:hidden">
+      <div style="height:5px;background:repeating-linear-gradient(135deg,var(--signal) 0 8px,transparent 8px 16px);flex:none"></div>
+      <div style="flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 28px">
+        <div style="display:flex;align-items:center;gap:14px">
+          <svg viewBox="0 0 64 84" style="width:48px;height:63px;display:block;flex:none"><g fill="var(--signal)"><path d="M25 26 L8 67 A36 36 0 0 0 56 67 L39 26 Z"></path><circle cx="32" cy="19" r="7"></circle><path d="M26.91 13.91 L23.02 10.02 L21.18 8.18 L25.07 12.07 Z" opacity=".6"></path><path d="M30.7 6 L33.3 6 L33.3 12 L30.7 12 Z" opacity=".6"></path><path d="M37.09 13.91 L40.98 10.02 L42.82 8.18 L38.93 12.07 Z" opacity=".6"></path></g></svg>
+          <div style="font:800 42px/1 Archivo,sans-serif;letter-spacing:-.03em;color:var(--ink)">FRENTE<span style="color:var(--signal)">AI</span></div>
+        </div>
+        <div style="margin-top:16px;font:500 12px/1.6 'IBM Plex Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)">Asistente técnico de<br>mantenimiento · Minera Andina</div>
+        <div style="height:44px"></div>
+        <div style="font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.16em;color:var(--ink-3);margin-bottom:8px">CORREO CORPORATIVO</div>
+        <div style="height:64px;border:1px solid var(--line-2);border-radius:3px;background:var(--panel);display:flex;align-items:center;padding:0 16px;font:400 17px 'IBM Plex Sans';color:var(--ink)">carlos.fuentes@mineraandina.cl</div>
+        <div style="height:20px"></div>
+        <div style="font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.16em;color:var(--ink-3);margin-bottom:8px">CONTRASEÑA</div>
+        <div style="height:64px;border:1px solid var(--line-2);border-radius:3px;background:var(--panel);display:flex;align-items:center;justify-content:space-between;padding:0 16px">
+          <span style="font:600 20px/1 'IBM Plex Sans';letter-spacing:.2em;color:var(--ink)">••••••••••</span>
+          <span style="font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:var(--signal)">VER</span>
+        </div>
+        <div style="height:28px"></div>
+        <button onClick="{{ goFaenas }}" style="height:64px;width:100%;border:0;border-radius:3px;background:var(--signal);color:var(--signal-ink);font:700 16px Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:12px" style-hover="filter:brightness(1.08)">Entrar<span style="width:11px;height:13px;background:var(--signal-ink);clip-path:polygon(0 0,100% 50%,0 100%)"></span></button>
+        <div style="height:18px"></div>
+        <div style="text-align:center;font:500 13px 'IBM Plex Sans';color:var(--ink-2)">¿Olvidaste tu contraseña?</div>
+      </div>
+      <div style="padding:0 28px 26px;display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;align-items:center;gap:9px;padding:12px;border:1px solid var(--line);border-left:3px solid var(--ok);background:var(--panel);border-radius:2px">
+          <span style="width:8px;height:8px;background:var(--ok);flex:none"></span>
+          <span style="font:400 12px/1.4 'IBM Plex Sans';color:var(--ink-2)">Última sincronización: hoy 06:40 · 18 manuales en el teléfono</span>
+        </div>
+        <div style="text-align:center;font:400 10px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:var(--ink-3)">V 2.4.1 · BUILD 8821</div>
+      </div>
+    </div>
+    </sc-if>
+
+    <sc-if value="{{ sFaenas }}">
+    <div style="height:100%;background:var(--bg);display:flex;flex-direction:column;position:relative;overflow:hidden">
+      <div style="padding:26px 22px 18px;border-bottom:1px solid var(--line)">
+        <div style="font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.16em;color:var(--ink-3)">MINERA ANDINA S.A.</div>
+        <div style="margin-top:10px;font:700 30px/1.05 Archivo,sans-serif;letter-spacing:-.02em;color:var(--ink)">Selecciona<br>tu faena</div>
+        <div style="margin-top:12px;font:400 14px/1.5 'IBM Plex Sans';color:var(--ink-2)">Se descargarán los manuales aprobados de la faena que elijas.</div>
+      </div>
+      <div style="flex:1;overflow-y:auto;padding:18px 22px 26px;display:flex;flex-direction:column;gap:14px">
+        <sc-for list="{{ faenas }}" as="f" hint-placeholder-count="2">
+          <button onClick="{{ f.pick }}" style="width:100%;text-align:left;background:var(--panel);border:1px solid var(--line-2);border-left:4px solid var(--signal);border-radius:3px;padding:18px 16px;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;gap:14px" style-hover="background:var(--signal-soft)">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px">
+              <div>
+                <div style="font:700 22px/1.1 Archivo,sans-serif;letter-spacing:-.01em;color:var(--ink)">{{ f.nombre }}</div>
+                <div style="margin-top:6px;font:400 13px 'IBM Plex Sans';color:var(--ink-2)">{{ f.lugar }}</div>
+              </div>
+              <span style="width:12px;height:15px;background:var(--signal);clip-path:polygon(0 0,100% 50%,0 100%);margin-top:6px;flex:none"></span>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1px solid var(--line);padding-top:12px">
+              <div><div style="font:600 19px 'IBM Plex Mono',monospace;color:var(--ink)">{{ f.docs }}</div><div style="font:500 9px 'IBM Plex Mono',monospace;letter-spacing:.12em;color:var(--ink-3);margin-top:3px">DOCUMENTOS</div></div>
+              <div><div style="font:600 19px 'IBM Plex Mono',monospace;color:var(--ink)">{{ f.equipos }}</div><div style="font:500 9px 'IBM Plex Mono',monospace;letter-spacing:.12em;color:var(--ink-3);margin-top:3px">EQUIPOS</div></div>
+              <div><div style="font:600 19px 'IBM Plex Mono',monospace;color:var(--ink)">{{ f.peso }}</div><div style="font:500 9px 'IBM Plex Mono',monospace;letter-spacing:.12em;color:var(--ink-3);margin-top:3px">OFFLINE</div></div>
+            </div>
+          </button>
+        </sc-for>
+        <div style="margin-top:6px;display:flex;gap:10px;padding:14px;background:var(--panel-2);border-radius:2px">
+          <span style="width:3px;background:var(--ink-3);flex:none"></span>
+          <span style="font:400 12px/1.55 'IBM Plex Sans';color:var(--ink-2)">Puedes cambiar de faena en cualquier momento desde el menú lateral. Los manuales de la faena anterior quedan guardados 7 días.</span>
+        </div>
+      </div>
+    </div>
+    </sc-if>
+
+    <sc-if value="{{ sInicio }}">
+    <div style="height:100%;background:var(--bg);display:flex;flex-direction:column;position:relative;overflow:hidden">
+      <div style="height:60px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 6px 0 8px;border-bottom:1px solid var(--line);background:var(--panel)">
+        <button onClick="{{ openDrawer }}" style="width:52px;height:52px;border:0;background:transparent;cursor:pointer;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px">
+          <span style="width:20px;height:2px;background:var(--ink)"></span><span style="width:20px;height:2px;background:var(--ink)"></span><span style="width:14px;height:2px;background:var(--signal)"></span>
+        </button>
+        <div style="display:flex;align-items:center;gap:7px">
+          <svg viewBox="0 0 64 84" style="width:16px;height:21px;display:block;flex:none"><g fill="var(--signal)"><path d="M25 26 L8 67 A36 36 0 0 0 56 67 L39 26 Z"></path><circle cx="32" cy="19" r="7"></circle><path d="M26.91 13.91 L23.02 10.02 L21.18 8.18 L25.07 12.07 Z" opacity=".6"></path><path d="M30.7 6 L33.3 6 L33.3 12 L30.7 12 Z" opacity=".6"></path><path d="M37.09 13.91 L40.98 10.02 L42.82 8.18 L38.93 12.07 Z" opacity=".6"></path></g></svg>
+          <div style="font:800 17px/1 Archivo,sans-serif;letter-spacing:-.01em;color:var(--ink)">FRENTE<span style="color:var(--signal)">AI</span></div>
+        </div>
+        <button onClick="{{ goPerfil }}" style="width:52px;height:52px;border:0;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center">
+          <span style="width:38px;height:38px;border:1px solid var(--line-2);border-radius:2px;background:var(--panel-2);display:flex;align-items:center;justify-content:center;font:600 13px 'IBM Plex Mono',monospace;color:var(--ink)">CF</span>
+        </button>
+      </div>
+
+      <div style="flex:1;overflow-y:auto">
+        <div style="padding:22px 20px 16px">
+          <div style="font:700 34px/1 Archivo,sans-serif;letter-spacing:-.025em;color:var(--ink)">Hola, Carlos</div>
+          <div style="margin-top:9px;font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.14em;color:var(--ink-3)">MANTENEDOR MECÁNICO · TURNO A · FAENA NORTE</div>
+        </div>
+
+        <div style="padding:0 20px">
+          <sc-if value="{{ syncOk }}">
+          <div style="display:flex;align-items:center;gap:11px;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--ok);border-radius:2px;padding:13px 14px">
+            <span style="width:9px;height:9px;background:var(--ok);flex:none"></span>
+            <div style="flex:1"><div style="font:600 13px 'IBM Plex Sans';color:var(--ink)">Conectado — biblioteca al día</div><div style="margin-top:2px;font:400 11px 'IBM Plex Mono',monospace;color:var(--ink-3)">actualizado hace 5 min · 18 manuales offline</div></div>
+          </div>
+          </sc-if>
+          <sc-if value="{{ syncing }}">
+          <div style="display:flex;align-items:center;gap:11px;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--ai);border-radius:2px;padding:13px 14px">
+            <span style="display:flex;align-items:flex-end;gap:2px;height:12px;flex:none"><span style="width:3px;height:12px;background:var(--ai);animation:faiBar 1s ease-in-out infinite"></span><span style="width:3px;height:12px;background:var(--ai);animation:faiBar 1s ease-in-out .15s infinite"></span><span style="width:3px;height:12px;background:var(--ai);animation:faiBar 1s ease-in-out .3s infinite"></span></span>
+            <div style="flex:1"><div style="font:600 13px 'IBM Plex Sans';color:var(--ink)">Sincronizando biblioteca…</div><div style="margin-top:2px;font:400 11px 'IBM Plex Mono',monospace;color:var(--ink-3)">3 de 7 documentos · puedes seguir trabajando</div></div>
+          </div>
+          </sc-if>
+          <sc-if value="{{ offline }}">
+          <div style="display:flex;align-items:center;gap:11px;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:2px;padding:13px 14px">
+            <span style="width:9px;height:9px;border:2px solid var(--warn);flex:none"></span>
+            <div style="flex:1"><div style="font:600 13px 'IBM Plex Sans';color:var(--ink)">Sin conexión — trabajando offline</div><div style="margin-top:2px;font:400 11px 'IBM Plex Mono',monospace;color:var(--ink-3)">18 manuales disponibles · se sincroniza en Wi-Fi</div></div>
+          </div>
+          </sc-if>
+        </div>
+
+        <div style="padding:16px 20px 0">
+          <button onClick="{{ goChat }}" style="width:100%;text-align:left;cursor:pointer;font-family:inherit;background:var(--panel);border:2px solid var(--ink);border-radius:3px;padding:0;display:flex;overflow:hidden" style-hover="background:var(--signal-soft)">
+            <span style="width:8px;background:repeating-linear-gradient(135deg,var(--signal) 0 6px,transparent 6px 12px);flex:none"></span>
+            <span style="flex:1;padding:20px 16px 18px">
+              <span style="display:block;font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.16em;color:var(--ink-3)">ASISTENTE RAG · SOLO MANUALES APROBADOS</span>
+              <span style="display:block;margin-top:10px;font:700 27px/1.05 Archivo,sans-serif;letter-spacing:-.02em;color:var(--ink)">Pregúntale<br>a la IA</span>
+              <span style="display:flex;align-items:center;gap:10px;margin-top:16px">
+                <span style="width:40px;height:40px;background:var(--signal);display:flex;align-items:center;justify-content:center;border-radius:2px;flex:none"><span style="width:13px;height:15px;background:var(--signal-ink);clip-path:polygon(0 0,100% 50%,0 100%)"></span></span>
+                <span style="font:400 12px/1.4 'IBM Plex Sans';color:var(--ink-2)">Responde citando el fragmento<br>exacto del manual.</span>
+              </span>
+            </span>
+          </button>
+        </div>
+
+        <div style="padding:26px 20px 0">
+          <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px">
+            <span style="font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.16em;color:var(--ink-3)">ÚLTIMOS MANUALES ABIERTOS</span>
+            <span onClick="{{ goBiblio }}" style="font:600 11px 'IBM Plex Mono',monospace;color:var(--signal);cursor:pointer">VER TODO</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:1px;background:var(--line)">
+            <sc-for list="{{ recientes }}" as="m" hint-placeholder-count="2">
+              <button onClick="{{ m.open }}" style="width:100%;min-height:76px;text-align:left;background:var(--panel);border:0;padding:13px 14px;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:13px" style-hover="background:var(--panel-2)">
+                <span style="width:34px;height:44px;background:var(--paper);border:1px solid var(--line-2);flex:none;display:flex;flex-direction:column;justify-content:flex-end;padding:4px;gap:3px"><span style="height:2px;background:var(--ink-3);opacity:.5"></span><span style="height:2px;background:var(--ink-3);opacity:.5"></span><span style="height:2px;width:60%;background:var(--signal)"></span></span>
+                <span style="flex:1;min-width:0">
+                  <span style="display:flex;align-items:center;gap:7px"><span style="font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.06em;color:var(--signal)">{{ m.codigo }}</span><span style="font:400 10px 'IBM Plex Mono',monospace;color:var(--ink-3)">{{ m.hace }}</span></span>
+                  <span style="display:block;margin-top:4px;font:600 14px/1.3 'IBM Plex Sans';color:var(--ink);text-wrap:pretty">{{ m.titulo }}</span>
+                  <span style="display:block;margin-top:3px;font:400 11px 'IBM Plex Sans';color:var(--ink-2)">{{ m.equipo }}</span>
+                </span>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+
+        <div style="padding:24px 20px 0">
+          <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px">
+            <span style="font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.16em;color:var(--ink-3)">CONVERSACIONES RECIENTES</span>
+            <span onClick="{{ goHistorial }}" style="font:600 11px 'IBM Plex Mono',monospace;color:var(--signal);cursor:pointer">HISTORIAL</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:1px;background:var(--line)">
+            <sc-for list="{{ convs }}" as="c" hint-placeholder-count="3">
+              <button onClick="{{ c.open }}" style="width:100%;min-height:70px;text-align:left;background:var(--panel);border:0;border-left:3px solid var(--ai);padding:12px 14px;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:12px" style-hover="background:var(--ai-soft)">
+                <span style="flex:1;min-width:0">
+                  <span style="display:block;font:600 14px/1.35 'IBM Plex Sans';color:var(--ink);text-wrap:pretty">{{ c.titulo }}</span>
+                  <span style="display:block;margin-top:4px;font:400 10px 'IBM Plex Mono',monospace;letter-spacing:.06em;color:var(--ink-3)">{{ c.meta }}</span>
+                </span>
+                <span style="width:9px;height:11px;background:var(--ink-3);clip-path:polygon(0 0,100% 50%,0 100%);flex:none"></span>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+
+        <div style="padding:24px 20px 28px">
+          <div style="font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.16em;color:var(--ink-3);margin-bottom:10px">APROBADO ESTA SEMANA</div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <sc-for list="{{ aprobados }}" as="a" hint-placeholder-count="3">
+              <div style="display:flex;align-items:center;gap:11px;background:var(--panel);border:1px solid var(--line);border-radius:2px;padding:11px 13px">
+                <span style="font:600 10px 'IBM Plex Mono',monospace;color:var(--ink-2);border:1px solid var(--line-2);padding:3px 5px;border-radius:2px;flex:none">{{ a.codigo }}</span>
+                <span style="flex:1;font:400 12px/1.35 'IBM Plex Sans';color:var(--ink)">{{ a.titulo }}</span>
+                <span style="font:600 10px 'IBM Plex Mono',monospace;color:var(--ok);flex:none">{{ a.ver }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+
+      <div style="flex:none;display:flex;border-top:1px solid var(--line-2);background:var(--panel)">
+        <button onClick="{{ goInicio }}" style="flex:1;height:78px;border:0;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;position:relative;font-family:inherit">
+          <span style="position:absolute;top:0;left:0;right:0;height:3px;background:var(--signal)"></span>
+          <span style="display:grid;grid-template-columns:8px 8px;gap:3px"><span style="height:8px;background:var(--signal)"></span><span style="height:8px;background:var(--signal)"></span><span style="height:8px;background:var(--signal)"></span><span style="height:8px;background:var(--signal)"></span></span>
+          <span style="font:600 11px 'IBM Plex Sans';color:var(--signal)">Inicio</span>
+        </button>
+        <button onClick="{{ goChat }}" style="flex:1;height:78px;border:0;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;font-family:inherit">
+          <span style="width:19px;height:19px;background:var(--ink-3);clip-path:polygon(0 0,100% 0,100% 74%,32% 74%,14% 100%,14% 74%,0 74%)"></span>
+          <span style="font:400 11px 'IBM Plex Sans';color:var(--ink-3)">Chat IA</span>
+        </button>
+        <button onClick="{{ goBiblio }}" style="flex:1;height:78px;border:0;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;font-family:inherit">
+          <span style="display:flex;flex-direction:column;gap:3px;width:19px"><span style="height:4px;background:var(--ink-3)"></span><span style="height:4px;background:var(--ink-3)"></span><span style="height:4px;width:70%;background:var(--ink-3)"></span></span>
+          <span style="font:400 11px 'IBM Plex Sans';color:var(--ink-3)">Biblioteca</span>
+        </button>
+      </div>
+
+      <sc-if value="{{ drawer }}">
+        <div onClick="{{ closeDrawer }}" style="position:absolute;inset:0;background:rgba(10,9,8,.55);z-index:20"></div>
+        <div style="position:absolute;top:0;bottom:0;left:0;width:322px;background:var(--panel);border-right:1px solid var(--line-2);z-index:21;display:flex;flex-direction:column;animation:faiSlide .2s ease-out">
+          <div style="padding:22px 18px 18px;border-bottom:1px solid var(--line);background:var(--panel-2)">
+            <div style="display:flex;align-items:center;gap:12px">
+              <span style="width:52px;height:52px;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;font:600 17px 'IBM Plex Mono',monospace;border-radius:2px">CF</span>
+              <span><span style="display:block;font:700 19px/1.1 Archivo,sans-serif;color:var(--ink)">Carlos Fuentes</span><span style="display:block;margin-top:4px;font:400 11px 'IBM Plex Mono',monospace;color:var(--ink-3)">MANTENEDOR MECÁNICO</span></span>
+            </div>
+            <div style="margin-top:16px;display:flex;align-items:center;justify-content:space-between;padding:11px 12px;background:var(--panel);border:1px solid var(--line-2);border-left:3px solid var(--signal);border-radius:2px">
+              <span><span style="display:block;font:500 9px 'IBM Plex Mono',monospace;letter-spacing:.14em;color:var(--ink-3)">FAENA ACTIVA</span><span style="display:block;margin-top:3px;font:600 15px 'IBM Plex Sans';color:var(--ink)">Faena Norte</span></span>
+              <span onClick="{{ goFaenas }}" style="font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:var(--signal);cursor:pointer;padding:8px">CAMBIAR</span>
+            </div>
+          </div>
+          <div style="flex:1;overflow-y:auto;padding:12px 0">
+            <sc-for list="{{ drawerNav }}" as="d" hint-placeholder-count="4">
+              <button onClick="{{ d.go }}" style="width:100%;min-height:64px;display:flex;align-items:center;gap:14px;padding:0 18px;background:transparent;border:0;cursor:pointer;text-align:left;font-family:inherit" style-hover="background:var(--panel-2)">
+                <span style="width:8px;height:8px;background:var(--signal);flex:none"></span>
+                <span style="flex:1;font:500 16px 'IBM Plex Sans';color:var(--ink)">{{ d.label }}</span>
+              </button>
+            </sc-for>
+            <div style="margin:14px 18px 10px;padding-top:14px;border-top:1px solid var(--line);font:500 9px 'IBM Plex Mono',monospace;letter-spacing:.14em;color:var(--ink-3)">GESTIÓN DOCUMENTAL</div>
+            <div style="margin:0 18px;padding:12px;background:var(--panel-2);border-radius:2px;display:flex;gap:10px">
+              <span style="width:3px;background:var(--ink-3);flex:none"></span>
+              <span style="font:400 11.5px/1.55 'IBM Plex Sans';color:var(--ink-2)">Oculto para tu rol. Validación, subida de documentos y mantenedores son visibles solo para administradores y validadores.</span>
+            </div>
+          </div>
+          <button onClick="{{ goLogin }}" style="min-height:64px;border:0;border-top:1px solid var(--line);background:transparent;cursor:pointer;font:600 14px 'IBM Plex Sans';color:var(--bad);text-align:left;padding:0 18px;font-family:inherit">Cerrar sesión</button>
+        </div>
+      </sc-if>
+    </div>
+    </sc-if>
+
+    <sc-if value="{{ sChat }}">
+    <div style="height:100%;background:var(--bg);display:flex;flex-direction:column;position:relative;overflow:hidden">
+      <div style="height:60px;flex:none;display:flex;align-items:center;padding:0 6px;border-bottom:1px solid var(--line);background:var(--panel)">
+        <button onClick="{{ goInicio }}" style="width:52px;height:52px;border:0;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center"><span style="width:11px;height:13px;background:var(--ink);clip-path:polygon(100% 0,0 50%,100% 100%)"></span></button>
+        <div style="flex:1"><div style="font:700 18px/1 Archivo,sans-serif;color:var(--ink)">Chat IA</div><div style="margin-top:3px;font:400 10px 'IBM Plex Mono',monospace;color:var(--ink-3)">FAENA NORTE · 24 MANUALES INDEXADOS</div></div>
+        <button onClick="{{ toggleConvList }}" style="width:52px;height:52px;border:0;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px"><span style="width:17px;height:3px;background:var(--ink-2)"></span><span style="width:17px;height:3px;background:var(--ink-2)"></span><span style="width:17px;height:3px;background:var(--ink-2)"></span></button>
+      </div>
+
+      <div style="flex:none;display:flex;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--panel);overflow-x:auto">
+        <span style="display:flex;align-items:center;gap:7px;height:40px;padding:0 12px;background:var(--signal-soft);border:1px solid var(--signal);border-radius:2px;font:500 12px 'IBM Plex Sans';color:var(--ink);white-space:nowrap"><span style="font:600 9px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:var(--signal)">EQUIPO</span>Camión Electrónico 930E</span>
+        <span style="display:flex;align-items:center;gap:7px;height:40px;padding:0 12px;background:var(--signal-soft);border:1px solid var(--signal);border-radius:2px;font:500 12px 'IBM Plex Sans';color:var(--ink);white-space:nowrap"><span style="font:600 9px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:var(--signal)">COMP.</span>Mando Final</span>
+        <span style="display:flex;align-items:center;height:40px;padding:0 12px;border:1px dashed var(--line-2);border-radius:2px;font:500 11px 'IBM Plex Mono',monospace;color:var(--ink-3);white-space:nowrap">LIMPIAR</span>
+      </div>
+
+      <div ref="{{ chatRef }}" style="flex:1;overflow-y:auto;padding:18px 16px 20px;display:flex;flex-direction:column;gap:18px">
+        <sc-for list="{{ msgs }}" as="m" hint-placeholder-count="4">
+          <div>
+            <sc-if value="{{ m.isUser }}">
+              <div style="display:flex;justify-content:flex-end">
+                <div style="max-width:86%;background:var(--panel-2);border-right:3px solid var(--signal);border-radius:2px;padding:13px 14px;font:400 15px/1.45 'IBM Plex Sans';color:var(--ink)">{{ m.text }}</div>
+              </div>
+            </sc-if>
+            <sc-if value="{{ m.isAi }}">
+              <div style="display:flex;flex-direction:column;gap:9px">
+                <div style="display:flex;align-items:center;gap:7px"><svg viewBox="0 0 64 84" style="width:11px;height:14px;display:block;flex:none"><g fill="var(--ai)"><path d="M25 26 L8 67 A36 36 0 0 0 56 67 L39 26 Z"></path><circle cx="32" cy="19" r="7"></circle></g></svg><span style="font:600 9px 'IBM Plex Mono',monospace;letter-spacing:.16em;color:var(--ai)">FRENTEAI</span></div>
+                <div style="background:var(--panel);border:1px solid var(--line-2);border-radius:2px;padding:15px 15px 13px;display:flex;flex-direction:column;gap:13px">
+                  <div style="font:400 15px/1.5 'IBM Plex Sans';color:var(--ink);text-wrap:pretty">{{ m.text }}</div>
+                  <sc-if value="{{ m.noInfo }}">
+                    <div style="display:flex;gap:10px;padding:12px;background:var(--panel-2);border-radius:2px">
+                      <span style="width:3px;background:var(--warn);flex:none"></span>
+                      <span style="font:400 12px/1.5 'IBM Plex Sans';color:var(--ink-2)">No hay respuesta inventada: FrenteAI solo responde con lo que dicen los manuales aprobados de tu faena.</span>
+                    </div>
+                  </sc-if>
+                  <sc-if value="{{ m.hasCitas }}">
+                    <div style="display:flex;flex-direction:column;gap:9px;border-top:1px solid var(--line);padding-top:12px">
+                      <div style="font:600 9px 'IBM Plex Mono',monospace;letter-spacing:.16em;color:var(--ink-3)">{{ m.citasLabel }}</div>
+                      <sc-for list="{{ m.citas }}" as="c" hint-placeholder-count="2">
+                        <div style="border:1px solid var(--line-2);border-radius:2px;background:var(--bg)">
+                          <div style="display:flex;gap:12px;padding:11px">
+                            <span style="width:52px;height:68px;background:var(--paper);border:1px solid var(--line-2);flex:none;padding:5px;display:flex;flex-direction:column;gap:3px">
+                              <span style="height:3px;width:70%;background:var(--signal)"></span>
+                              <span style="height:2px;background:var(--paper-ink);opacity:.35"></span>
+                              <span style="height:2px;background:var(--paper-ink);opacity:.35"></span>
+                              <span style="height:2px;width:80%;background:var(--paper-ink);opacity:.35"></span>
+                              <span style="flex:1;margin-top:2px;background:repeating-linear-gradient(135deg,var(--paper-ink) 0 2px,transparent 2px 5px);opacity:.28"></span>
+                            </span>
+                            <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:5px">
+                              <span style="font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.06em;color:var(--signal)">{{ c.codigo }}</span>
+                              <span style="font:600 13px/1.3 'IBM Plex Sans';color:var(--ink);text-wrap:pretty">{{ c.titulo }}</span>
+                              <span style="font:400 11px 'IBM Plex Mono',monospace;color:var(--ink-3)">{{ c.ref }}</span>
+                            </span>
+                          </div>
+                          <div style="display:flex;border-top:1px solid var(--line)">
+                            <button onClick="{{ c.ver }}" style="flex:1;min-height:48px;border:0;background:transparent;cursor:pointer;font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:var(--signal);font-family:'IBM Plex Mono',monospace" style-hover="background:var(--signal-soft)">VER EN EL PDF</button>
+                            <button onClick="{{ c.toggle }}" style="flex:1;min-height:48px;border:0;border-left:1px solid var(--line);background:transparent;cursor:pointer;font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:var(--ink-2)" style-hover="background:var(--panel-2)">{{ c.toggleLabel }}</button>
+                          </div>
+                          <sc-if value="{{ c.open }}">
+                            <div style="border-top:1px solid var(--line);padding:13px;background:var(--panel-2)">
+                              <div style="font:600 9px 'IBM Plex Mono',monospace;letter-spacing:.14em;color:var(--ink-3);margin-bottom:8px">FRAGMENTO CITADO · {{ c.ref }}</div>
+                              <div style="border-left:3px solid var(--ai);padding-left:11px;font:400 13px/1.6 'IBM Plex Mono',monospace;color:var(--ink)">{{ c.frag }}</div>
+                            </div>
+                          </sc-if>
+                        </div>
+                      </sc-for>
+                    </div>
+                  </sc-if>
+                </div>
+              </div>
+            </sc-if>
+          </div>
+        </sc-for>
+
+        <sc-if value="{{ sending }}">
+          <div style="display:flex;align-items:center;gap:11px;padding:14px;background:var(--panel);border:1px dashed var(--line-2);border-radius:2px">
+            <span style="display:flex;align-items:flex-end;gap:3px;height:16px;flex:none"><span style="width:4px;height:16px;background:var(--ai);animation:faiBar .9s ease-in-out infinite"></span><span style="width:4px;height:16px;background:var(--ai);animation:faiBar .9s ease-in-out .12s infinite"></span><span style="width:4px;height:16px;background:var(--ai);animation:faiBar .9s ease-in-out .24s infinite"></span><span style="width:4px;height:16px;background:var(--ai);animation:faiBar .9s ease-in-out .36s infinite"></span></span>
+            <span style="font:500 12px/1.4 'IBM Plex Mono',monospace;letter-spacing:.04em;color:var(--ink-2)">FrenteAI está buscando en los<br>manuales de faena…</span>
+          </div>
+        </sc-if>
+      </div>
+
+      <div style="flex:none;border-top:1px solid var(--line-2);background:var(--panel);padding:12px 12px 14px;display:flex;gap:10px;align-items:flex-end">
+        <div style="flex:1;min-height:64px;border:1px solid var(--line-2);border-radius:3px;background:var(--bg);display:flex;align-items:center;padding:0 14px">
+          <input value="{{ draft }}" onChange="{{ setDraft }}" onKeyDown="{{ onKey }}" placeholder="Escribe tu consulta técnica…" style="width:100%;border:0;outline:none;background:transparent;font:400 15px 'IBM Plex Sans';color:var(--ink)">
+        </div>
+        <button onClick="{{ send }}" style="width:64px;height:64px;border:0;border-radius:3px;background:var(--signal);cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none" style-hover="filter:brightness(1.08)"><span style="width:16px;height:19px;background:var(--signal-ink);clip-path:polygon(0 0,100% 50%,0 100%)"></span></button>
+      </div>
+
+      <div style="flex:none;display:flex;border-top:1px solid var(--line-2);background:var(--panel)">
+        <button onClick="{{ goInicio }}" style="flex:1;height:78px;border:0;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;font-family:inherit">
+          <span style="display:grid;grid-template-columns:8px 8px;gap:3px"><span style="height:8px;background:var(--ink-3)"></span><span style="height:8px;background:var(--ink-3)"></span><span style="height:8px;background:var(--ink-3)"></span><span style="height:8px;background:var(--ink-3)"></span></span>
+          <span style="font:400 11px 'IBM Plex Sans';color:var(--ink-3)">Inicio</span>
+        </button>
+        <button onClick="{{ goChat }}" style="flex:1;height:78px;border:0;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;position:relative;font-family:inherit">
+          <span style="position:absolute;top:0;left:0;right:0;height:3px;background:var(--signal)"></span>
+          <span style="width:19px;height:19px;background:var(--signal);clip-path:polygon(0 0,100% 0,100% 74%,32% 74%,14% 100%,14% 74%,0 74%)"></span>
+          <span style="font:600 11px 'IBM Plex Sans';color:var(--signal)">Chat IA</span>
+        </button>
+        <button onClick="{{ goBiblio }}" style="flex:1;height:78px;border:0;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;font-family:inherit">
+          <span style="display:flex;flex-direction:column;gap:3px;width:19px"><span style="height:4px;background:var(--ink-3)"></span><span style="height:4px;background:var(--ink-3)"></span><span style="height:4px;width:70%;background:var(--ink-3)"></span></span>
+          <span style="font:400 11px 'IBM Plex Sans';color:var(--ink-3)">Biblioteca</span>
+        </button>
+      </div>
+
+      <sc-if value="{{ convList }}">
+        <div onClick="{{ toggleConvList }}" style="position:absolute;inset:0;background:rgba(10,9,8,.55);z-index:20"></div>
+        <div style="position:absolute;top:0;right:0;bottom:0;width:330px;background:var(--panel);border-left:1px solid var(--line-2);z-index:21;display:flex;flex-direction:column">
+          <div style="padding:20px 16px 14px;border-bottom:1px solid var(--line)">
+            <div style="font:700 19px/1 Archivo,sans-serif;color:var(--ink)">Conversaciones</div>
+            <div style="margin-top:5px;font:400 10px 'IBM Plex Mono',monospace;color:var(--ink-3)">GUARDADAS EN EL TELÉFONO</div>
+          </div>
+          <div style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:1px;background:var(--line)">
+            <sc-for list="{{ convs }}" as="c" hint-placeholder-count="3">
+              <button onClick="{{ c.open }}" style="min-height:72px;text-align:left;background:var(--panel);border:0;padding:13px 16px;cursor:pointer;font-family:inherit" style-hover="background:var(--panel-2)">
+                <span style="display:block;font:600 14px/1.35 'IBM Plex Sans';color:var(--ink)">{{ c.titulo }}</span>
+                <span style="display:block;margin-top:5px;font:400 10px 'IBM Plex Mono',monospace;color:var(--ink-3)">{{ c.meta }}</span>
+              </button>
+            </sc-for>
+          </div>
+          <button onClick="{{ nuevaConv }}" style="min-height:64px;border:0;border-top:1px solid var(--line);background:var(--signal);color:var(--signal-ink);font:700 13px Archivo,sans-serif;letter-spacing:.1em;text-transform:uppercase;cursor:pointer">Nueva consulta</button>
+        </div>
+      </sc-if>
+    </div>
+    </sc-if>
+
+    <sc-if value="{{ sBiblio }}">
+    <div style="height:100%;background:var(--bg);display:flex;flex-direction:column;position:relative;overflow:hidden">
+      <div style="flex:none;background:var(--panel);border-bottom:1px solid var(--line)">
+        <div style="height:60px;display:flex;align-items:center;padding:0 6px">
+          <button onClick="{{ openDrawer }}" style="width:52px;height:52px;border:0;background:transparent;cursor:pointer;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px">
+            <span style="width:20px;height:2px;background:var(--ink)"></span><span style="width:20px;height:2px;background:var(--ink)"></span><span style="width:14px;height:2px;background:var(--signal)"></span>
+          </button>
+          <div style="flex:1"><div style="font:700 18px/1 Archivo,sans-serif;color:var(--ink)">Biblioteca técnica</div><div style="margin-top:3px;font:400 10px 'IBM Plex Mono',monospace;color:var(--ink-3)">{{ biblioMeta }}</div></div>
+        </div>
+        <div style="padding:0 14px 12px">
+          <div style="height:56px;border:1px solid var(--line-2);border-radius:3px;background:var(--bg);display:flex;align-items:center;gap:11px;padding:0 14px">
+            <span style="width:15px;height:15px;border:2px solid var(--ink-3);border-radius:50%;flex:none"></span>
+            <input value="{{ q }}" onChange="{{ setQ }}" placeholder="Buscar por código, equipo o componente" style="flex:1;border:0;outline:none;background:transparent;font:400 14px 'IBM Plex Sans';color:var(--ink)">
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;padding:0 14px 12px;overflow-x:auto">
+          <sc-for list="{{ cats }}" as="c" hint-placeholder-count="3">
+            <button onClick="{{ c.pick }}" style="height:44px;padding:0 13px;border-radius:2px;cursor:pointer;white-space:nowrap;font-family:inherit;font-size:12px;font-weight:500;background:transparent;border:1px solid var(--line-2);color:var(--ink-2)">
+              <sc-if value="{{ c.on }}"><span style="display:flex;align-items:center;gap:7px;color:var(--signal);font-weight:600"><span style="width:7px;height:7px;background:var(--signal)"></span>{{ c.label }}</span></sc-if>
+              <sc-if value="{{ c.off }}"><span>{{ c.label }}</span></sc-if>
+            </button>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="flex:1;overflow-y:auto">
+        <div style="padding:12px 14px 0">
+          <sc-if value="{{ online }}">
+          <div style="display:flex;align-items:center;gap:10px;padding:11px 12px;background:var(--ai-soft);border-radius:2px">
+            <span style="width:3px;height:26px;background:var(--ai);flex:none"></span>
+            <span style="flex:1;font:400 11.5px/1.45 'IBM Plex Sans';color:var(--ink-2)">Sincronización automática en Wi-Fi · 2 documentos pendientes de descarga</span>
+          </div>
+          </sc-if>
+          <sc-if value="{{ offline }}">
+          <div style="display:flex;align-items:center;gap:10px;padding:11px 12px;background:var(--panel-2);border-radius:2px">
+            <span style="width:3px;height:26px;background:var(--warn);flex:none"></span>
+            <span style="flex:1;font:400 11.5px/1.45 'IBM Plex Sans';color:var(--ink-2)">Sin conexión · ves los 18 manuales guardados en el teléfono</span>
+          </div>
+          </sc-if>
+        </div>
+
+        <div style="padding:12px 14px 24px;display:flex;flex-direction:column;gap:12px">
+          <sc-for list="{{ manuales }}" as="m" hint-placeholder-count="4">
+            <div style="background:var(--panel);border:1px solid var(--line-2);border-radius:3px">
+              <div style="padding:13px 13px 12px;display:flex;flex-direction:column;gap:10px">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+                  <span style="font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.06em;color:var(--signal);border:1px solid var(--signal);padding:4px 6px;border-radius:2px">{{ m.codigo }}</span>
+                  <sc-if value="{{ m.esOffline }}"><span style="display:flex;align-items:center;gap:6px;font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:var(--ok)"><span style="width:8px;height:8px;background:var(--ok)"></span>EN EL TELÉFONO</span></sc-if>
+                  <sc-if value="{{ m.esDescarga }}"><span style="display:flex;align-items:center;gap:6px;font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:var(--ai)"><span style="display:flex;align-items:flex-end;gap:2px;height:9px"><span style="width:3px;height:9px;background:var(--ai);animation:faiBar .9s ease-in-out infinite"></span><span style="width:3px;height:9px;background:var(--ai);animation:faiBar .9s ease-in-out .15s infinite"></span></span>{{ m.pct }}</span></sc-if>
+                  <sc-if value="{{ m.esNube }}"><span style="display:flex;align-items:center;gap:6px;font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:var(--ink-3)"><span style="width:8px;height:8px;border:2px solid var(--ink-3)"></span>SOLO EN LÍNEA</span></sc-if>
+                </div>
+                <div style="font:600 17px/1.25 Archivo,sans-serif;color:var(--ink);text-wrap:pretty">{{ m.titulo }}</div>
+                <div style="font:400 11.5px/1.5 'IBM Plex Sans';color:var(--ink-2)">{{ m.cat }}</div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px 12px;border-top:1px solid var(--line);padding-top:10px">
+                  <div><div style="font:500 9px 'IBM Plex Mono',monospace;letter-spacing:.12em;color:var(--ink-3)">EQUIPO</div><div style="margin-top:2px;font:500 12px 'IBM Plex Sans';color:var(--ink)">{{ m.equipo }}</div></div>
+                  <div><div style="font:500 9px 'IBM Plex Mono',monospace;letter-spacing:.12em;color:var(--ink-3)">COMPONENTE</div><div style="margin-top:2px;font:500 12px 'IBM Plex Sans';color:var(--ink)">{{ m.comp }}</div></div>
+                  <div><div style="font:500 9px 'IBM Plex Mono',monospace;letter-spacing:.12em;color:var(--ink-3)">VERSIÓN APROBADA</div><div style="margin-top:2px;font:500 12px 'IBM Plex Sans';color:var(--ink)">{{ m.fecha }}</div></div>
+                  <div><div style="font:500 9px 'IBM Plex Mono',monospace;letter-spacing:.12em;color:var(--ink-3)">PESO · PÁGINAS</div><div style="margin-top:2px;font:500 12px 'IBM Plex Sans';color:var(--ink)">{{ m.pesoPags }}</div></div>
+                </div>
+              </div>
+              <div style="display:flex;border-top:1px solid var(--line)">
+                <button onClick="{{ m.open }}" style="flex:1;min-height:56px;border:0;background:transparent;cursor:pointer;font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.06em;color:var(--ink)" style-hover="background:var(--panel-2)">{{ m.accionLeer }}</button>
+                <button onClick="{{ m.ask }}" style="flex:1;min-height:56px;border:0;border-left:1px solid var(--line);background:transparent;cursor:pointer;font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.06em;color:var(--ai)" style-hover="background:var(--ai-soft)">PREGUNTAR</button>
+                <button onClick="{{ m.storage }}" style="width:62px;min-height:56px;border:0;border-left:1px solid var(--line);background:transparent;cursor:pointer;font:600 11px 'IBM Plex Mono',monospace;color:var(--ink-3)" style-hover="background:var(--panel-2)">{{ m.accionEspacio }}</button>
+              </div>
+            </div>
+          </sc-for>
+
+          <sc-if value="{{ vacio }}">
+            <div style="padding:44px 20px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:18px">
+              <div style="width:88px;height:88px;border:2px solid var(--line-2);background:repeating-linear-gradient(135deg,var(--line) 0 6px,transparent 6px 12px);display:flex;align-items:center;justify-content:center"><span style="width:26px;height:2px;background:var(--ink-3)"></span></div>
+              <div>
+                <div style="font:700 21px/1.2 Archivo,sans-serif;color:var(--ink)">Sin resultados</div>
+                <div style="margin-top:8px;font:400 13.5px/1.55 'IBM Plex Sans';color:var(--ink-2);max-width:280px">No hay manuales aprobados que coincidan con «{{ q }}» en Faena Norte.</div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:9px;width:100%;max-width:290px">
+                <button onClick="{{ askFromEmpty }}" style="min-height:56px;border:0;border-radius:3px;background:var(--signal);color:var(--signal-ink);font:700 13px Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer">Preguntarle a la IA</button>
+                <button onClick="{{ clearQ }}" style="min-height:56px;border:1px solid var(--line-2);border-radius:3px;background:transparent;color:var(--ink);font:600 13px 'IBM Plex Sans';cursor:pointer">Limpiar la búsqueda</button>
+              </div>
+            </div>
+          </sc-if>
+        </div>
+      </div>
+
+      <div style="flex:none;display:flex;border-top:1px solid var(--line-2);background:var(--panel)">
+        <button onClick="{{ goInicio }}" style="flex:1;height:78px;border:0;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;font-family:inherit">
+          <span style="display:grid;grid-template-columns:8px 8px;gap:3px"><span style="height:8px;background:var(--ink-3)"></span><span style="height:8px;background:var(--ink-3)"></span><span style="height:8px;background:var(--ink-3)"></span><span style="height:8px;background:var(--ink-3)"></span></span>
+          <span style="font:400 11px 'IBM Plex Sans';color:var(--ink-3)">Inicio</span>
+        </button>
+        <button onClick="{{ goChat }}" style="flex:1;height:78px;border:0;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;font-family:inherit">
+          <span style="width:19px;height:19px;background:var(--ink-3);clip-path:polygon(0 0,100% 0,100% 74%,32% 74%,14% 100%,14% 74%,0 74%)"></span>
+          <span style="font:400 11px 'IBM Plex Sans';color:var(--ink-3)">Chat IA</span>
+        </button>
+        <button onClick="{{ goBiblio }}" style="flex:1;height:78px;border:0;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;position:relative;font-family:inherit">
+          <span style="position:absolute;top:0;left:0;right:0;height:3px;background:var(--signal)"></span>
+          <span style="display:flex;flex-direction:column;gap:3px;width:19px"><span style="height:4px;background:var(--signal)"></span><span style="height:4px;background:var(--signal)"></span><span style="height:4px;width:70%;background:var(--signal)"></span></span>
+          <span style="font:600 11px 'IBM Plex Sans';color:var(--signal)">Biblioteca</span>
+        </button>
+      </div>
+
+      <sc-if value="{{ drawer }}">
+        <div onClick="{{ closeDrawer }}" style="position:absolute;inset:0;background:rgba(10,9,8,.55);z-index:20"></div>
+        <div style="position:absolute;top:0;bottom:0;left:0;width:322px;background:var(--panel);border-right:1px solid var(--line-2);z-index:21;display:flex;flex-direction:column;animation:faiSlide .2s ease-out">
+          <div style="padding:22px 18px 18px;border-bottom:1px solid var(--line);background:var(--panel-2)">
+            <div style="display:flex;align-items:center;gap:12px">
+              <span style="width:52px;height:52px;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;font:600 17px 'IBM Plex Mono',monospace;border-radius:2px">CF</span>
+              <span><span style="display:block;font:700 19px/1.1 Archivo,sans-serif;color:var(--ink)">Carlos Fuentes</span><span style="display:block;margin-top:4px;font:400 11px 'IBM Plex Mono',monospace;color:var(--ink-3)">MANTENEDOR MECÁNICO</span></span>
+            </div>
+            <div style="margin-top:16px;display:flex;align-items:center;justify-content:space-between;padding:11px 12px;background:var(--panel);border:1px solid var(--line-2);border-left:3px solid var(--signal);border-radius:2px">
+              <span><span style="display:block;font:500 9px 'IBM Plex Mono',monospace;letter-spacing:.14em;color:var(--ink-3)">FAENA ACTIVA</span><span style="display:block;margin-top:3px;font:600 15px 'IBM Plex Sans';color:var(--ink)">Faena Norte</span></span>
+              <span onClick="{{ goFaenas }}" style="font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:var(--signal);cursor:pointer;padding:8px">CAMBIAR</span>
+            </div>
+          </div>
+          <div style="flex:1;overflow-y:auto;padding:12px 0">
+            <sc-for list="{{ drawerNav }}" as="d" hint-placeholder-count="4">
+              <button onClick="{{ d.go }}" style="width:100%;min-height:64px;display:flex;align-items:center;gap:14px;padding:0 18px;background:transparent;border:0;cursor:pointer;text-align:left;font-family:inherit" style-hover="background:var(--panel-2)">
+                <span style="width:8px;height:8px;background:var(--signal);flex:none"></span>
+                <span style="flex:1;font:500 16px 'IBM Plex Sans';color:var(--ink)">{{ d.label }}</span>
+              </button>
+            </sc-for>
+            <div style="margin:14px 18px 10px;padding-top:14px;border-top:1px solid var(--line);font:500 9px 'IBM Plex Mono',monospace;letter-spacing:.14em;color:var(--ink-3)">GESTIÓN DOCUMENTAL</div>
+            <div style="margin:0 18px;padding:12px;background:var(--panel-2);border-radius:2px;display:flex;gap:10px">
+              <span style="width:3px;background:var(--ink-3);flex:none"></span>
+              <span style="font:400 11.5px/1.55 'IBM Plex Sans';color:var(--ink-2)">Oculto para tu rol. Validación, subida de documentos y mantenedores son visibles solo para administradores y validadores.</span>
+            </div>
+          </div>
+          <button onClick="{{ goLogin }}" style="min-height:64px;border:0;border-top:1px solid var(--line);background:transparent;cursor:pointer;font:600 14px 'IBM Plex Sans';color:var(--bad);text-align:left;padding:0 18px;font-family:inherit">Cerrar sesión</button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ dialog }}">
+        <div onClick="{{ closeDialog }}" style="position:absolute;inset:0;background:rgba(10,9,8,.6);z-index:30"></div>
+        <div style="position:absolute;left:18px;right:18px;top:50%;transform:translateY(-50%);background:var(--panel);border:1px solid var(--line-2);border-top:4px solid var(--signal);border-radius:3px;z-index:31;padding:20px 18px 16px;animation:faiIn .16s ease-out">
+          <div style="font:700 21px/1.15 Archivo,sans-serif;color:var(--ink)">{{ dialogTitle }}</div>
+          <div style="margin-top:10px;font:400 14px/1.55 'IBM Plex Sans';color:var(--ink-2)">{{ dialogText }}</div>
+          <div style="margin-top:20px;display:flex;gap:10px">
+            <button onClick="{{ closeDialog }}" style="flex:1;min-height:56px;border:1px solid var(--line-2);border-radius:3px;background:transparent;color:var(--ink);font:600 13px 'IBM Plex Sans';cursor:pointer">Cancelar</button>
+            <button onClick="{{ closeDialog }}" style="flex:1;min-height:56px;border:0;border-radius:3px;background:var(--signal);color:var(--signal-ink);font:700 13px Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer">{{ dialogOk }}</button>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+    </sc-if>
+
+    <sc-if value="{{ sVisor }}">
+    <div style="height:100%;background:var(--panel-2);display:flex;flex-direction:column;position:relative;overflow:hidden">
+      <div style="flex:none;height:60px;display:flex;align-items:center;padding:0 6px;background:var(--panel);border-bottom:1px solid var(--line-2)">
+        <button onClick="{{ goBiblio }}" style="width:52px;height:52px;border:0;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center"><span style="width:11px;height:13px;background:var(--ink);clip-path:polygon(100% 0,0 50%,100% 100%)"></span></button>
+        <div style="flex:1;min-width:0">
+          <div style="display:flex;align-items:center;gap:8px"><span style="font:600 12px 'IBM Plex Mono',monospace;letter-spacing:.06em;color:var(--signal)">{{ visorCodigo }}</span><span style="font:400 10px 'IBM Plex Mono',monospace;color:var(--ok)">OFFLINE</span></div>
+          <div style="margin-top:3px;font:500 12px 'IBM Plex Sans';color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ visorEquipo }}</div>
+        </div>
+        <button onClick="{{ goChat }}" style="min-height:48px;padding:0 12px;margin-right:6px;border:1px solid var(--ai);border-radius:2px;background:transparent;cursor:pointer;font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:var(--ai)">PREGUNTAR</button>
+      </div>
+
+      <div style="flex:1;overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;align-items:center">
+        <div style="width:100%;background:var(--paper);border:1px solid var(--line-2);padding:26px 22px 30px;color:var(--paper-ink)">
+          <div style="display:flex;justify-content:space-between;font:500 9px 'IBM Plex Mono',monospace;letter-spacing:.1em;opacity:.55;border-bottom:1px solid rgba(128,128,128,.3);padding-bottom:8px">
+            <span>{{ visorCodigo }} · REV. 4</span><span>PÁG. {{ page }}</span>
+          </div>
+          <div style="margin-top:22px;font:700 20px/1.25 Archivo,sans-serif;letter-spacing:-.01em">7.3 Montaje del piñón de ataque</div>
+          <div style="margin-top:14px;font:400 13.5px/1.7 'IBM Plex Sans';text-wrap:pretty">Antes del montaje, verifique que las superficies de apoyo estén libres de rebabas y contaminación. El piñón de ataque debe girar libremente con la mano una vez asentado el rodamiento cónico interior.</div>
+          <div style="margin-top:18px;border:1px solid rgba(128,128,128,.35)">
+            <div style="display:flex;background:var(--paper-2);font:600 9px 'IBM Plex Mono',monospace;letter-spacing:.1em;padding:8px 10px;border-bottom:1px solid rgba(128,128,128,.35)"><span style="flex:1">ETAPA</span><span style="width:96px;text-align:right">TORQUE</span></div>
+            <div style="display:flex;font:400 12px 'IBM Plex Mono',monospace;padding:9px 10px;border-bottom:1px solid rgba(128,128,128,.2)"><span style="flex:1">1 · Asentamiento</span><span style="width:96px;text-align:right">550 N·m</span></div>
+            <div style="display:flex;font:400 12px 'IBM Plex Mono',monospace;padding:9px 10px;border-bottom:1px solid rgba(128,128,128,.2)"><span style="flex:1">2 · Final (cruzado)</span><span style="width:96px;text-align:right;font-weight:600">1.150 N·m</span></div>
+            <div style="display:flex;font:400 12px 'IBM Plex Mono',monospace;padding:9px 10px"><span style="flex:1">Juego axial admisible</span><span style="width:96px;text-align:right">0,25–0,40 mm</span></div>
+          </div>
+          <div style="margin-top:18px;height:150px;background:repeating-linear-gradient(135deg,rgba(128,128,128,.32) 0 3px,transparent 3px 8px);border:1px solid rgba(128,128,128,.35);display:flex;align-items:flex-end;padding:10px">
+            <span style="font:500 9px 'IBM Plex Mono',monospace;letter-spacing:.1em;background:var(--paper);padding:4px 6px">FIG. 7-12 · VISTA DE CORTE DEL MANDO FINAL</span>
+          </div>
+          <div style="margin-top:16px;font:400 13.5px/1.7 'IBM Plex Sans'">Aplique Loctite 271 en los ocho pernos de retención. No reutilice pernos que hayan superado el torque final más de dos veces.</div>
+        </div>
+      </div>
+
+      <div style="flex:none;background:var(--panel);border-top:1px solid var(--line-2)">
+        <div style="height:4px;background:var(--panel-2)"><div style="height:4px;width:47%;background:var(--signal)"></div></div>
+        <div style="display:flex;align-items:center;padding:10px 12px 14px;gap:10px">
+          <button onClick="{{ prevPage }}" style="width:76px;height:64px;border:1px solid var(--line-2);border-radius:3px;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center" style-hover="background:var(--panel-2)"><span style="width:13px;height:16px;background:var(--ink);clip-path:polygon(100% 0,0 50%,100% 100%)"></span></button>
+          <div style="flex:1;text-align:center"><div style="font:600 20px 'IBM Plex Mono',monospace;color:var(--ink)">{{ pageLabel }}</div><div style="margin-top:2px;font:500 9px 'IBM Plex Mono',monospace;letter-spacing:.12em;color:var(--ink-3)">SECCIÓN 7 · MANDO FINAL</div></div>
+          <button onClick="{{ nextPage }}" style="width:76px;height:64px;border:1px solid var(--line-2);border-radius:3px;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center" style-hover="background:var(--panel-2)"><span style="width:13px;height:16px;background:var(--ink);clip-path:polygon(0 0,100% 50%,0 100%)"></span></button>
+        </div>
+      </div>
+    </div>
+    </sc-if>
+
+    <sc-if value="{{ sPerfil }}">
+    <div style="height:100%;background:var(--bg);display:flex;flex-direction:column;position:relative;overflow:hidden">
+      <div style="flex:none;height:60px;display:flex;align-items:center;padding:0 6px;background:var(--panel);border-bottom:1px solid var(--line)">
+        <button onClick="{{ goInicio }}" style="width:52px;height:52px;border:0;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center"><span style="width:11px;height:13px;background:var(--ink);clip-path:polygon(100% 0,0 50%,100% 100%)"></span></button>
+        <div style="flex:1;font:700 18px/1 Archivo,sans-serif;color:var(--ink)">Perfil y configuración</div>
+      </div>
+      <div style="flex:1;overflow-y:auto;padding:20px 18px 30px;display:flex;flex-direction:column;gap:24px">
+        <div style="display:flex;align-items:center;gap:14px">
+          <span style="width:64px;height:64px;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;font:600 21px 'IBM Plex Mono',monospace;border-radius:2px">CF</span>
+          <span><span style="display:block;font:700 23px/1.05 Archivo,sans-serif;color:var(--ink)">Carlos Fuentes</span><span style="display:block;margin-top:5px;font:400 12px 'IBM Plex Sans';color:var(--ink-2)">carlos.fuentes@mineraandina.cl</span></span>
+        </div>
+
+        <div>
+          <div style="font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.16em;color:var(--ink-3);margin-bottom:9px">DATOS</div>
+          <div style="background:var(--panel);border:1px solid var(--line)">
+            <div style="display:flex;justify-content:space-between;padding:14px 14px;border-bottom:1px solid var(--line)"><span style="font:400 13px 'IBM Plex Sans';color:var(--ink-2)">Cargo</span><span style="font:500 13px 'IBM Plex Sans';color:var(--ink)">Mantenedor mecánico</span></div>
+            <div style="display:flex;justify-content:space-between;padding:14px 14px;border-bottom:1px solid var(--line)"><span style="font:400 13px 'IBM Plex Sans';color:var(--ink-2)">Faena</span><span style="font:500 13px 'IBM Plex Sans';color:var(--ink)">Faena Norte</span></div>
+            <div style="display:flex;justify-content:space-between;padding:14px 14px"><span style="font:400 13px 'IBM Plex Sans';color:var(--ink-2)">Rol en la app</span><span style="font:500 13px 'IBM Plex Sans';color:var(--ink)">Técnico de terreno</span></div>
+          </div>
+        </div>
+
+        <div>
+          <div style="font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.16em;color:var(--ink-3);margin-bottom:9px">TEMA</div>
+          <div style="display:flex;gap:10px">
+            <button onClick="{{ setLight }}" style="flex:1;min-height:64px;border-radius:3px;cursor:pointer;font-family:inherit;background:var(--panel);border:1px solid var(--line-2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px">
+              <sc-if value="{{ isLight }}" hint-placeholder-val="{{ true }}"><span style="width:22px;height:22px;background:var(--signal)"></span><span style="font:600 12px 'IBM Plex Sans';color:var(--signal)">Claro</span></sc-if>
+              <sc-if value="{{ isDark }}"><span style="width:22px;height:22px;border:2px solid var(--ink-3)"></span><span style="font:400 12px 'IBM Plex Sans';color:var(--ink-2)">Claro</span></sc-if>
+            </button>
+            <button onClick="{{ setDark }}" style="flex:1;min-height:64px;border-radius:3px;cursor:pointer;font-family:inherit;background:var(--panel);border:1px solid var(--line-2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px">
+              <sc-if value="{{ isDark }}"><span style="width:22px;height:22px;background:var(--signal)"></span><span style="font:600 12px 'IBM Plex Sans';color:var(--signal)">Oscuro</span></sc-if>
+              <sc-if value="{{ isLight }}" hint-placeholder-val="{{ true }}"><span style="width:22px;height:22px;border:2px solid var(--ink-3)"></span><span style="font:400 12px 'IBM Plex Sans';color:var(--ink-2)">Oscuro</span></sc-if>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div style="font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.16em;color:var(--ink-3);margin-bottom:9px">ALMACENAMIENTO OFFLINE</div>
+          <div style="background:var(--panel);border:1px solid var(--line);padding:15px 14px;display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;align-items:baseline;justify-content:space-between"><span style="font:600 22px 'IBM Plex Mono',monospace;color:var(--ink)">1,24 GB</span><span style="font:400 11px 'IBM Plex Mono',monospace;color:var(--ink-3)">DE 4,00 GB</span></div>
+            <div style="height:10px;background:var(--panel-2);display:flex"><span style="width:31%;background:var(--signal)"></span><span style="width:8%;background:var(--ai)"></span></div>
+            <div style="display:flex;gap:16px;font:400 10px 'IBM Plex Mono',monospace;color:var(--ink-3)"><span style="display:flex;align-items:center;gap:6px"><span style="width:8px;height:8px;background:var(--signal)"></span>18 MANUALES</span><span style="display:flex;align-items:center;gap:6px"><span style="width:8px;height:8px;background:var(--ai)"></span>ÍNDICE IA</span></div>
+            <button onClick="{{ openDialog }}" style="min-height:56px;border:1px solid var(--line-2);border-radius:3px;background:transparent;cursor:pointer;font:600 12px 'IBM Plex Mono',monospace;letter-spacing:.06em;color:var(--ink)">LIBERAR NO USADOS · 312 MB</button>
+          </div>
+        </div>
+
+        <button onClick="{{ goLogin }}" style="min-height:64px;border:1px solid var(--bad);border-radius:3px;background:transparent;cursor:pointer;font:700 13px Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--bad)">Cerrar sesión</button>
+        <div style="text-align:center;font:400 10px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:var(--ink-3)">FRENTEAI V 2.4.1 · MINERA ANDINA</div>
+      </div>
+
+      <sc-if value="{{ dialog }}">
+        <div onClick="{{ closeDialog }}" style="position:absolute;inset:0;background:rgba(10,9,8,.6);z-index:30"></div>
+        <div style="position:absolute;left:18px;right:18px;top:50%;transform:translateY(-50%);background:var(--panel);border:1px solid var(--line-2);border-top:4px solid var(--signal);border-radius:3px;z-index:31;padding:20px 18px 16px;animation:faiIn .16s ease-out">
+          <div style="font:700 21px/1.15 Archivo,sans-serif;color:var(--ink)">{{ dialogTitle }}</div>
+          <div style="margin-top:10px;font:400 14px/1.55 'IBM Plex Sans';color:var(--ink-2)">{{ dialogText }}</div>
+          <div style="margin-top:20px;display:flex;gap:10px">
+            <button onClick="{{ closeDialog }}" style="flex:1;min-height:56px;border:1px solid var(--line-2);border-radius:3px;background:transparent;color:var(--ink);font:600 13px 'IBM Plex Sans';cursor:pointer">Cancelar</button>
+            <button onClick="{{ closeDialog }}" style="flex:1;min-height:56px;border:0;border-radius:3px;background:var(--signal);color:var(--signal-ink);font:700 13px Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer">{{ dialogOk }}</button>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+    </sc-if>
+
+    <sc-if value="{{ adminZone }}">
+    <div style="height:100%;background:var(--bg);display:flex;flex-direction:column;position:relative;overflow:hidden">
+
+      <sc-if value="{{ sAdmin }}">
+      <div style="flex:1;min-height:0;display:flex;flex-direction:column">
+        <div style="flex:none;background:var(--panel);border-bottom:1px solid var(--line)">
+          <div style="height:58px;display:flex;align-items:center;padding:0 6px">
+            <button onClick="{{ openDrawer }}" style="width:52px;height:52px;border:0;background:transparent;cursor:pointer;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px">
+              <span style="width:20px;height:2px;background:var(--ink)"></span><span style="width:20px;height:2px;background:var(--ink)"></span><span style="width:14px;height:2px;background:var(--signal)"></span>
+            </button>
+            <div style="flex:1"><div style="font:600 9px 'IBM Plex Mono',monospace;letter-spacing:.18em;color:var(--signal)">PANEL ADMINISTRATIVO</div><div style="margin-top:3px;font:700 17px/1 Archivo,sans-serif;color:var(--ink)">Bienvenido, Administrador</div></div>
+            <span style="width:38px;height:38px;margin-right:8px;border:1px solid var(--line-2);border-radius:2px;background:var(--panel-2);display:flex;align-items:center;justify-content:center;font:600 12px 'IBM Plex Mono',monospace;color:var(--ink)">AD</span>
+          </div>
+          <div style="font:400 10px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:var(--ink-3);padding:0 14px 10px">ADMIN DE DOCUMENTOS · MINERA ANDINA / FAENA NORTE</div>
+          <div style="display:flex;border-top:1px solid var(--line)">
+            <button onClick="{{ tabResumen }}" style="flex:1;min-height:50px;border:0;background:transparent;cursor:pointer;font-family:inherit;position:relative;padding:0 6px">
+              <sc-if value="{{ onResumen }}" hint-placeholder-val="{{ true }}"><span style="position:absolute;bottom:0;left:0;right:0;height:3px;background:var(--signal)"></span><span style="font:600 13px 'IBM Plex Sans';color:var(--signal)">Resumen General</span></sc-if>
+              <sc-if value="{{ onAnalisis }}"><span style="font:400 13px 'IBM Plex Sans';color:var(--ink-2)">Resumen General</span></sc-if>
+            </button>
+            <button onClick="{{ tabAnalisis }}" style="flex:1;min-height:50px;border:0;border-left:1px solid var(--line);background:transparent;cursor:pointer;font-family:inherit;position:relative;padding:0 6px">
+              <sc-if value="{{ onAnalisis }}"><span style="position:absolute;bottom:0;left:0;right:0;height:3px;background:var(--signal)"></span><span style="font:600 13px 'IBM Plex Sans';color:var(--signal)">Análisis IA y Manuales</span></sc-if>
+              <sc-if value="{{ onResumen }}" hint-placeholder-val="{{ true }}"><span style="font:400 13px 'IBM Plex Sans';color:var(--ink-2)">Análisis IA y Manuales</span></sc-if>
+            </button>
+          </div>
+        </div>
+
+        <div style="flex:1;overflow-y:auto">
+          <sc-if value="{{ onResumen }}" hint-placeholder-val="{{ true }}">
+          <div style="padding:16px 14px 24px;display:flex;flex-direction:column;gap:16px">
+            <div style="display:flex;gap:10px">
+              <div style="flex:1;background:var(--panel);border:1px solid var(--line-2);border-top:3px solid var(--ai);padding:13px 12px">
+                <div style="font:600 9px 'IBM Plex Mono',monospace;letter-spacing:.14em;color:var(--ink-3)">MANUALES IA</div>
+                <div style="margin-top:8px;font:700 38px/1 Archivo,sans-serif;color:var(--ink)">3</div>
+                <div style="margin-top:5px;font:400 11.5px/1.35 'IBM Plex Sans';color:var(--ink-2)">documentos cargados e indexados</div>
+              </div>
+              <div style="flex:1;background:var(--panel);border:1px solid var(--line-2);border-top:3px solid var(--ink-2);padding:13px 12px">
+                <div style="font:600 9px 'IBM Plex Mono',monospace;letter-spacing:.14em;color:var(--ink-3)">EQUIPOS EN FAENA</div>
+                <div style="margin-top:8px;font:700 38px/1 Archivo,sans-serif;color:var(--ink)">5</div>
+                <div style="margin-top:5px;font:400 11.5px/1.35 'IBM Plex Sans';color:var(--ink-2)">modelos monitoreados</div>
+              </div>
+            </div>
+
+            <button onClick="{{ goCola }}" style="width:100%;text-align:left;font-family:inherit;cursor:pointer;background:var(--panel);border:2px solid var(--signal);display:flex;overflow:hidden;padding:0" style-hover="background:var(--signal-soft)">
+              <span style="width:8px;background:repeating-linear-gradient(135deg,var(--signal) 0 6px,transparent 6px 12px);flex:none"></span>
+              <span style="flex:1;padding:14px 13px 13px">
+                <span style="display:block;font:600 9px 'IBM Plex Mono',monospace;letter-spacing:.14em;color:var(--signal)">VALIDACIONES CRÍTICAS</span>
+                <span style="margin-top:9px;display:flex;align-items:flex-end;gap:11px">
+                  <span style="font:700 44px/1 Archivo,sans-serif;color:var(--ink)">{{ colaCount }}</span>
+                  <span style="font:400 12px/1.35 'IBM Plex Sans';color:var(--ink-2);padding-bottom:5px">documentos pendientes de firma<br>y verificación de seguridad</span>
+                </span>
+                <sc-if value="{{ colaHay }}">
+                  <span style="margin-top:13px;min-height:52px;background:var(--signal);color:var(--signal-ink);font:700 13px Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase;border-radius:2px;display:flex;align-items:center;justify-content:center;gap:10px">Ir a validaciones<span style="width:11px;height:13px;background:var(--signal-ink);clip-path:polygon(0 0,100% 50%,0 100%)"></span></span>
+                </sc-if>
+                <sc-if value="{{ colaVacia }}">
+                  <span style="margin-top:12px;display:flex;align-items:center;gap:8px;font:500 11px 'IBM Plex Mono',monospace;color:var(--ok)"><span style="width:8px;height:8px;background:var(--ok)"></span>NADA BLOQUEANDO TERRENO</span>
+                </sc-if>
+              </span>
+            </button>
+
+            <div style="background:var(--panel);border:1px solid var(--line-2);padding:14px 13px">
+              <div style="display:flex;align-items:baseline;justify-content:space-between">
+                <span style="font:600 9px 'IBM Plex Mono',monospace;letter-spacing:.14em;color:var(--ink-3)">COBERTURA DOCUMENTAL</span>
+                <span style="font:700 26px/1 Archivo,sans-serif;color:var(--ink)">20%</span>
+              </div>
+              <div style="margin-top:10px;height:12px;background:var(--panel-2);display:flex"><span style="width:20%;background:var(--signal)"></span></div>
+              <div style="margin-top:8px;font:400 12px 'IBM Plex Sans';color:var(--ink-2)">1 de 5 equipos cuentan con manual aprobado.</div>
+              <div style="margin-top:13px;border-top:1px solid var(--line);padding-top:11px">
+                <div style="font:600 9px 'IBM Plex Mono',monospace;letter-spacing:.14em;color:var(--ink-3);margin-bottom:8px">SIN DOCUMENTACIÓN</div>
+                <div style="display:flex;flex-direction:column;gap:7px">
+                  <sc-for list="{{ sinDoc }}" as="e" hint-placeholder-count="4">
+                    <div style="display:flex;align-items:center;gap:10px">
+                      <span style="font:600 10px 'IBM Plex Mono',monospace;color:var(--ink-2);border:1px solid var(--line-2);padding:3px 5px;border-radius:2px;flex:none">{{ e.cod }}</span>
+                      <span style="flex:1;font:400 12px 'IBM Plex Sans';color:var(--ink)">{{ e.nombre }}</span>
+                      <span style="width:9px;height:9px;border:2px solid var(--warn);flex:none"></span>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:9px">
+                <span style="font:600 9px 'IBM Plex Mono',monospace;letter-spacing:.16em;color:var(--ink-3)">DOCUMENTACIÓN RECIENTE APROBADA</span>
+                <span onClick="{{ goBiblio }}" style="font:600 10px 'IBM Plex Mono',monospace;color:var(--signal);cursor:pointer">BIBLIOTECA</span>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:7px">
+                <sc-for list="{{ aprobados }}" as="a" hint-placeholder-count="3">
+                  <div style="display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);padding:11px 12px">
+                    <span style="font:600 10px 'IBM Plex Mono',monospace;color:var(--ink-2);border:1px solid var(--line-2);padding:3px 5px;border-radius:2px;flex:none">{{ a.codigo }}</span>
+                    <span style="flex:1;font:400 12px/1.35 'IBM Plex Sans';color:var(--ink)">{{ a.titulo }}</span>
+                    <span style="font:600 10px 'IBM Plex Mono',monospace;color:var(--ok);flex:none">{{ a.ver }}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+          </sc-if>
+
+          <sc-if value="{{ onAnalisis }}">
+          <div style="padding:16px 14px 24px;display:flex;flex-direction:column;gap:16px">
+            <div style="display:flex;border:1px solid var(--line-2);border-radius:2px;overflow:hidden">
+              <sc-for list="{{ periodos }}" as="p" hint-placeholder-count="3">
+                <button onClick="{{ p.pick }}" style="flex:1;min-height:46px;border:0;border-left:1px solid var(--line);background:transparent;cursor:pointer;font-family:inherit">
+                  <sc-if value="{{ p.on }}"><span style="display:block;font:600 12px 'IBM Plex Mono',monospace;letter-spacing:.06em;color:var(--signal)">{{ p.label }}</span></sc-if>
+                  <sc-if value="{{ p.off }}"><span style="display:block;font:400 12px 'IBM Plex Mono',monospace;letter-spacing:.06em;color:var(--ink-2)">{{ p.label }}</span></sc-if>
+                </button>
+              </sc-for>
+            </div>
+
+            <div style="background:var(--panel);border:1px solid var(--line-2);padding:14px 13px 12px">
+              <div style="display:flex;align-items:baseline;justify-content:space-between">
+                <span style="font:600 9px 'IBM Plex Mono',monospace;letter-spacing:.14em;color:var(--ink-3)">DOCUMENTOS APROBADOS</span>
+                <span style="font:700 22px/1 Archivo,sans-serif;color:var(--ink)">{{ chart.total }}</span>
+              </div>
+              <div style="margin-top:14px">
+                <svg viewBox="0 0 300 110" preserveAspectRatio="none" style="width:100%;height:112px;display:block;overflow:visible">
+                  <line x1="0" y1="12" x2="300" y2="12" stroke="var(--line)" stroke-width="1"></line>
+                  <line x1="0" y1="55" x2="300" y2="55" stroke="var(--line)" stroke-width="1"></line>
+                  <line x1="0" y1="98" x2="300" y2="98" stroke="var(--line-2)" stroke-width="1"></line>
+                  <polygon points="{{ chart.area }}" fill="var(--signal-soft)"></polygon>
+                  <polyline points="{{ chart.points }}" fill="none" stroke="var(--signal)" stroke-width="2.5" stroke-linejoin="round"></polyline>
+                  <circle cx="{{ chart.lx }}" cy="{{ chart.ly }}" r="4.5" fill="var(--signal)"></circle>
+                </svg>
+                <div style="display:flex;justify-content:space-between;margin-top:8px">
+                  <sc-for list="{{ chart.labels }}" as="x" hint-placeholder-count="7">
+                    <span style="flex:1;text-align:center;font:400 9px 'IBM Plex Mono',monospace;color:var(--ink-3)">{{ x.l }}</span>
+                  </sc-for>
+                </div>
+              </div>
+              <div style="margin-top:10px;border-top:1px solid var(--line);padding-top:10px;font:400 11px 'IBM Plex Mono',monospace;color:var(--ink-3)">MÁXIMO EN EL PERÍODO: {{ chart.max }} / DÍA</div>
+            </div>
+
+            <div style="background:var(--panel);border:1px solid var(--line-2);padding:14px 13px">
+              <div style="font:600 9px 'IBM Plex Mono',monospace;letter-spacing:.14em;color:var(--ink-3)">DOCUMENTOS POR CATEGORÍA</div>
+              <div style="margin-top:12px;display:flex;flex-direction:column;gap:12px">
+                <sc-for list="{{ categorias }}" as="c" hint-placeholder-count="3">
+                  <div>
+                    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px">
+                      <span style="font:500 12px 'IBM Plex Sans';color:var(--ink)">{{ c.nombre }}</span>
+                      <span style="font:600 11px 'IBM Plex Mono',monospace;color:var(--ink-2);flex:none">{{ c.pct }}</span>
+                    </div>
+                    <div style="margin-top:6px;height:9px;background:var(--panel-2);display:flex"><span style="width:{{ c.w }};background:var(--ai)"></span></div>
+                    <div style="margin-top:4px;font:400 10px 'IBM Plex Mono',monospace;color:var(--ink-3)">{{ c.n }}</div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+
+            <div style="background:var(--panel);border:1px solid var(--line-2);padding:14px 13px">
+              <div style="font:600 9px 'IBM Plex Mono',monospace;letter-spacing:.14em;color:var(--ink-3)">MANUALES MÁS CONSULTADOS POR LA IA</div>
+              <div style="margin-top:12px;display:flex;flex-direction:column;gap:13px">
+                <sc-for list="{{ topIA }}" as="t" hint-placeholder-count="3">
+                  <div>
+                    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px">
+                      <span style="font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.06em;color:var(--signal)">{{ t.cod }}</span>
+                      <span style="font:600 12px 'IBM Plex Mono',monospace;color:var(--ink);flex:none">{{ t.n }}</span>
+                    </div>
+                    <div style="margin-top:6px;height:9px;background:var(--panel-2);display:flex"><span style="width:{{ t.w }};background:var(--signal)"></span></div>
+                    <div style="margin-top:4px;font:400 10px 'IBM Plex Sans';color:var(--ink-3)">{{ t.comp }}</div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+
+            <div style="background:var(--panel);border:1px solid var(--line-2);border-left:3px solid var(--ai);padding:14px 13px">
+              <div style="font:600 9px 'IBM Plex Mono',monospace;letter-spacing:.14em;color:var(--ink-3)">CONSULTAS DE TÉCNICOS EN EL PERÍODO</div>
+              <div style="margin-top:9px;display:flex;align-items:flex-end;gap:12px">
+                <span style="font:700 38px/1 Archivo,sans-serif;color:var(--ink)">{{ consultas }}</span>
+                <span style="font:500 11px 'IBM Plex Mono',monospace;color:var(--ok);padding-bottom:6px">{{ delta }}</span>
+              </div>
+              <div style="margin-top:12px;font:400 11.5px/1.5 'IBM Plex Sans';color:var(--ink-2)">El 78% de las consultas se resolvió citando un manual; el resto quedó sin respuesta por falta de documentación.</div>
+            </div>
+          </div>
+          </sc-if>
+        </div>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{ sGestion }}">
+      <div style="flex:1;min-height:0;display:flex;flex-direction:column">
+        <div style="flex:none;background:var(--panel);border-bottom:1px solid var(--line)">
+          <div style="height:58px;display:flex;align-items:center;padding:0 6px">
+            <button onClick="{{ openDrawer }}" style="width:52px;height:52px;border:0;background:transparent;cursor:pointer;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px">
+              <span style="width:20px;height:2px;background:var(--ink)"></span><span style="width:20px;height:2px;background:var(--ink)"></span><span style="width:14px;height:2px;background:var(--signal)"></span>
+            </button>
+            <div style="flex:1"><div style="font:600 9px 'IBM Plex Mono',monospace;letter-spacing:.18em;color:var(--ink-3)">CONFIGURACIÓN DE PARÁMETROS</div><div style="margin-top:3px;font:700 17px/1 Archivo,sans-serif;color:var(--ink)">{{ gSubtitulo }}</div></div>
+            <button onClick="{{ nuevo }}" style="min-height:44px;padding:0 12px;margin-right:8px;border:1px solid var(--signal);border-radius:2px;background:var(--signal-soft);cursor:pointer;font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.06em;color:var(--signal)">{{ gNuevo }}</button>
+          </div>
+          <div style="display:flex;gap:0;border-top:1px solid var(--line);overflow-x:auto">
+            <sc-for list="{{ gTabs }}" as="t" hint-placeholder-count="4">
+              <button onClick="{{ t.pick }}" style="min-height:48px;padding:0 13px;border:0;border-left:1px solid var(--line);background:transparent;cursor:pointer;font-family:inherit;white-space:nowrap;position:relative;display:flex;align-items:center;gap:7px">
+                <sc-if value="{{ t.on }}"><span style="position:absolute;bottom:0;left:0;right:0;height:3px;background:var(--signal)"></span><span style="font:600 12.5px 'IBM Plex Sans';color:var(--signal)">{{ t.label }}</span><span style="font:600 9px 'IBM Plex Mono',monospace;color:var(--signal-ink);background:var(--signal);padding:2px 4px;border-radius:2px">{{ t.badge }}</span></sc-if>
+                <sc-if value="{{ t.off }}"><span style="font:400 12.5px 'IBM Plex Sans';color:var(--ink-2)">{{ t.label }}</span><span style="font:500 9px 'IBM Plex Mono',monospace;color:var(--ink-3)">{{ t.badge }}</span></sc-if>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+
+        <div style="flex:1;overflow-y:auto;padding:14px 14px 24px;display:flex;flex-direction:column;gap:12px">
+          <sc-if value="{{ gBanner }}">
+            <div style="display:flex;align-items:flex-start;gap:10px;background:var(--ok-soft);border-left:3px solid var(--ok);padding:12px">
+              <span style="width:9px;height:9px;background:var(--ok);margin-top:3px;flex:none"></span>
+              <span style="flex:1;font:500 12px/1.45 'IBM Plex Sans';color:var(--ink)">{{ gBanner }}</span>
+              <span onClick="{{ cerrarBanner }}" style="font:600 10px 'IBM Plex Mono',monospace;color:var(--ink-2);cursor:pointer;padding:2px 4px">OK</span>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ gComp }}">
+            <div style="display:flex;gap:10px;padding:11px 12px;background:var(--panel-2)">
+              <span style="width:3px;background:var(--ink-3);flex:none"></span>
+              <span style="font:400 11.5px/1.55 'IBM Plex Sans';color:var(--ink-2)">Los registros no se eliminan: se dan de baja. Un componente inactivo conserva su historial y sus documentos, pero no se puede asociar a documentos nuevos.</span>
+            </div>
+          </sc-if>
+          <sc-if value="{{ gEquipos }}">
+            <div style="display:flex;gap:10px;padding:11px 12px;background:var(--panel-2)">
+              <span style="width:3px;background:var(--ink-3);flex:none"></span>
+              <span style="font:400 11.5px/1.55 'IBM Plex Sans';color:var(--ink-2)">Los registros no se eliminan: se dan de baja. Un equipo inactivo conserva su historial y sus documentos, pero no se puede asociar a documentos nuevos.</span>
+            </div>
+          </sc-if>
+
+          <sc-for list="{{ registros }}" as="r" hint-placeholder-count="4">
+            <div style="background:var(--panel);border:1px solid var(--line-2)">
+              <div style="padding:12px 13px;display:flex;flex-direction:column;gap:8px">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                  <span style="font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.06em;color:var(--signal);border:1px solid var(--signal);padding:3px 6px;border-radius:2px">{{ r.cod }}</span>
+                  <sc-if value="{{ r.activo }}"><span style="display:flex;align-items:center;gap:6px;font:600 9px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:var(--ok)"><span style="width:8px;height:8px;background:var(--ok)"></span>ACTIVO</span></sc-if>
+                  <sc-if value="{{ r.inactivo }}"><span style="display:flex;align-items:center;gap:6px;font:600 9px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:var(--ink-3)"><span style="width:8px;height:8px;border:2px solid var(--ink-3)"></span>DE BAJA</span></sc-if>
+                </div>
+                <div style="font:600 16px/1.25 Archivo,sans-serif;color:var(--ink);text-wrap:pretty">{{ r.nombre }}</div>
+                <div style="font:400 11.5px/1.5 'IBM Plex Sans';color:var(--ink-2)">{{ r.extra }}</div>
+                <div style="display:flex;gap:16px;border-top:1px solid var(--line);padding-top:9px">
+                  <span style="font:500 11px 'IBM Plex Mono',monospace;color:var(--ink)">{{ r.a }}</span>
+                  <span style="font:400 11px 'IBM Plex Mono',monospace;color:var(--ink-3)">{{ r.b }}</span>
+                </div>
+              </div>
+              <div style="display:flex;border-top:1px solid var(--line)">
+                <button onClick="{{ r.editar }}" style="flex:1;min-height:48px;border:0;background:transparent;cursor:pointer;font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.06em;color:var(--ink)" style-hover="background:var(--panel-2)">EDITAR</button>
+                <button onClick="{{ r.baja }}" style="flex:1;min-height:48px;border:0;border-left:1px solid var(--line);background:transparent;cursor:pointer;font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.06em;color:var(--ink-3)" style-hover="background:var(--panel-2)">
+                  <sc-if value="{{ r.activo }}"><span>DESHABILITAR</span></sc-if>
+                  <sc-if value="{{ r.inactivo }}"><span style="color:var(--ok)">REACTIVAR</span></sc-if>
+                </button>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{ sValidaciones }}">
+      <div style="flex:1;min-height:0;display:flex;flex-direction:column">
+        <div style="flex:none;background:var(--panel);border-bottom:1px solid var(--line)">
+          <div style="height:58px;display:flex;align-items:center;padding:0 6px">
+            <button onClick="{{ openDrawer }}" style="width:52px;height:52px;border:0;background:transparent;cursor:pointer;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px">
+              <span style="width:20px;height:2px;background:var(--ink)"></span><span style="width:20px;height:2px;background:var(--ink)"></span><span style="width:14px;height:2px;background:var(--signal)"></span>
+            </button>
+            <div style="flex:1"><div style="font:600 9px 'IBM Plex Mono',monospace;letter-spacing:.18em;color:var(--signal)">FLUJO DE VALIDACIÓN</div><div style="margin-top:3px;font:700 17px/1 Archivo,sans-serif;color:var(--ink)">Validaciones</div></div>
+            <sc-if value="{{ colaHay }}"><span style="margin-right:10px;min-width:34px;height:34px;padding:0 8px;background:var(--signal);color:var(--signal-ink);border-radius:2px;display:flex;align-items:center;justify-content:center;font:700 15px 'IBM Plex Mono',monospace">{{ colaCount }}</span></sc-if>
+            <sc-if value="{{ colaVacia }}"><span style="margin-right:10px;width:34px;height:34px;border:1px solid var(--line-2);border-radius:2px;display:flex;align-items:center;justify-content:center"><span style="width:10px;height:10px;background:var(--ok)"></span></span></sc-if>
+          </div>
+          <div style="padding:0 14px 11px;font:400 11.5px/1.5 'IBM Plex Sans';color:var(--ink-2)">{{ colaResumen }}</div>
+        </div>
+        <div style="flex:1;overflow-y:auto;padding:14px 14px 24px;display:flex;flex-direction:column;gap:12px">
+          <sc-if value="{{ gBanner }}">
+            <div style="display:flex;align-items:flex-start;gap:10px;background:var(--ok-soft);border-left:3px solid var(--ok);padding:12px">
+              <span style="width:9px;height:9px;background:var(--ok);margin-top:3px;flex:none"></span>
+              <span style="flex:1;font:500 12px/1.45 'IBM Plex Sans';color:var(--ink)">{{ gBanner }}</span>
+              <span onClick="{{ cerrarBanner }}" style="font:600 10px 'IBM Plex Mono',monospace;color:var(--ink-2);cursor:pointer;padding:2px 4px">OK</span>
+            </div>
+          </sc-if>
+            <div style="font:400 11.5px/1.5 'IBM Plex Sans';color:var(--ink-2);padding:0 2px">{{ colaResumen }}</div>
+            <sc-for list="{{ cola }}" as="c" hint-placeholder-count="3">
+              <div style="background:var(--panel);border:1px solid var(--line-2);border-left:4px solid var(--warn)">
+                <div style="padding:13px 13px 12px;display:flex;flex-direction:column;gap:9px">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                    <span style="font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.06em;color:var(--ink);border:1px solid var(--line-2);padding:4px 6px;border-radius:2px">{{ c.codigo }} · {{ c.ver }}</span>
+                    <sc-if value="{{ c.esNueva }}"><span style="font:600 9px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:var(--warn);background:var(--signal-soft);padding:4px 6px;border-radius:2px">{{ c.tipo }}</span></sc-if>
+                    <sc-if value="{{ c.esNuevo }}"><span style="font:600 9px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:var(--ai);background:var(--ai-soft);padding:4px 6px;border-radius:2px">{{ c.tipo }}</span></sc-if>
+                  </div>
+                  <div style="font:600 15.5px/1.25 Archivo,sans-serif;color:var(--ink);text-wrap:pretty">{{ c.titulo }}</div>
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;border-top:1px solid var(--line);padding-top:9px">
+                    <div><div style="font:500 9px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:var(--ink-3)">EQUIPO</div><div style="margin-top:2px;font:500 11.5px 'IBM Plex Sans';color:var(--ink)">{{ c.equipo }}</div></div>
+                    <div><div style="font:500 9px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:var(--ink-3)">COMPONENTE</div><div style="margin-top:2px;font:500 11.5px 'IBM Plex Sans';color:var(--ink)">{{ c.comp }}</div></div>
+                    <div><div style="font:500 9px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:var(--ink-3)">SUBIÓ</div><div style="margin-top:2px;font:500 11.5px 'IBM Plex Sans';color:var(--ink)">{{ c.autor }}</div></div>
+                    <div><div style="font:500 9px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:var(--ink-3)">CUÁNDO</div><div style="margin-top:2px;font:500 11.5px 'IBM Plex Mono',monospace;color:var(--ink)">{{ c.cuando }}</div></div>
+                  </div>
+                  <sc-if value="{{ c.tieneReemplazo }}">
+                    <div style="display:flex;align-items:center;gap:8px;padding:9px 10px;background:var(--panel-2)">
+                      <span style="width:3px;height:18px;background:var(--warn);flex:none"></span>
+                      <span style="font:400 11px 'IBM Plex Mono',monospace;color:var(--ink-2)">{{ c.reemplaza }}</span>
+                    </div>
+                  </sc-if>
+                </div>
+                <button onClick="{{ c.revisar }}" style="width:100%;min-height:52px;border:0;border-top:1px solid var(--line);background:transparent;cursor:pointer;font:700 12px Archivo,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--signal)" style-hover="background:var(--signal-soft)">Revisar y decidir</button>
+              </div>
+            </sc-for>
+            <sc-if value="{{ colaVacia }}">
+              <div style="padding:40px 20px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:16px">
+                <div style="width:80px;height:80px;border:2px solid var(--ok);display:flex;align-items:center;justify-content:center"><span style="width:30px;height:30px;background:var(--ok)"></span></div>
+                <div>
+                  <div style="font:700 20px/1.2 Archivo,sans-serif;color:var(--ink)">Cola limpia</div>
+                  <div style="margin-top:8px;font:400 13px/1.55 'IBM Plex Sans';color:var(--ink-2);max-width:270px">No hay versiones esperando validación. Todo lo aprobado ya está indexado para la IA.</div>
+                </div>
+              </div>
+            </sc-if>
+        </div>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{ sValidar }}">
+      <div style="flex:1;min-height:0;display:flex;flex-direction:column">
+        <div style="flex:none;height:58px;display:flex;align-items:center;padding:0 6px;background:var(--panel);border-bottom:1px solid var(--line)">
+          <button onClick="{{ goCola }}" style="width:52px;height:52px;border:0;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center"><span style="width:11px;height:13px;background:var(--ink);clip-path:polygon(100% 0,0 50%,100% 100%)"></span></button>
+          <div style="flex:1"><div style="font:600 9px 'IBM Plex Mono',monospace;letter-spacing:.18em;color:var(--signal)">VALIDACIÓN DE DOCUMENTO</div><div style="margin-top:3px;font:700 17px/1 Archivo,sans-serif;color:var(--ink)">{{ val.codigo }} · {{ val.ver }}</div></div>
+        </div>
+
+        <div style="flex:1;overflow-y:auto;padding:14px 14px 20px;display:flex;flex-direction:column;gap:14px">
+          <div style="background:var(--panel);border:1px solid var(--line-2);padding:14px 13px;display:flex;flex-direction:column;gap:10px">
+            <div style="font:700 19px/1.2 Archivo,sans-serif;color:var(--ink);text-wrap:pretty">{{ val.titulo }}</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 12px">
+              <div><div style="font:500 9px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:var(--ink-3)">EQUIPO</div><div style="margin-top:2px;font:500 12px 'IBM Plex Sans';color:var(--ink)">{{ val.equipo }}</div></div>
+              <div><div style="font:500 9px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:var(--ink-3)">COMPONENTE</div><div style="margin-top:2px;font:500 12px 'IBM Plex Sans';color:var(--ink)">{{ val.comp }}</div></div>
+              <div><div style="font:500 9px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:var(--ink-3)">SUBIÓ</div><div style="margin-top:2px;font:500 12px 'IBM Plex Sans';color:var(--ink)">{{ val.autor }}</div><div style="font:400 9px 'IBM Plex Mono',monospace;color:var(--ink-3)">{{ val.cargo }}</div></div>
+              <div><div style="font:500 9px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:var(--ink-3)">RECIBIDO</div><div style="margin-top:2px;font:500 12px 'IBM Plex Mono',monospace;color:var(--ink)">{{ val.cuando }}</div><div style="font:400 9px 'IBM Plex Mono',monospace;color:var(--ink-3)">{{ val.peso }}</div></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--panel-2)">
+              <span style="width:3px;height:20px;background:var(--warn);flex:none"></span>
+              <sc-if value="{{ valReemplazo }}"><span style="font:400 11px/1.4 'IBM Plex Mono',monospace;color:var(--ink-2)">{{ val.tipo }} · {{ val.reemplaza }}</span></sc-if>
+              <sc-if value="{{ val.esNuevoDoc }}"><span style="font:400 11px/1.4 'IBM Plex Mono',monospace;color:var(--ink-2)">{{ val.tipo }} · no reemplaza a ninguna versión</span></sc-if>
+            </div>
+          </div>
+
+          <div style="background:var(--panel-2);border:1px solid var(--line-2);padding:12px">
+            <div style="font:600 9px 'IBM Plex Mono',monospace;letter-spacing:.14em;color:var(--ink-3);margin-bottom:10px">PDF RECIBIDO</div>
+            <div style="background:var(--paper);border:1px solid var(--line-2);padding:14px;color:var(--paper-ink)">
+              <div style="font:500 8px 'IBM Plex Mono',monospace;letter-spacing:.1em;opacity:.55">{{ val.codigo }} · {{ val.ver }} · BORRADOR</div>
+              <div style="margin-top:10px;font:700 14px/1.2 Archivo,sans-serif">{{ val.titulo }}</div>
+              <div style="margin-top:10px;display:flex;flex-direction:column;gap:5px">
+                <span style="height:3px;background:currentColor;opacity:.25"></span>
+                <span style="height:3px;background:currentColor;opacity:.25"></span>
+                <span style="height:3px;width:70%;background:currentColor;opacity:.25"></span>
+              </div>
+              <div style="margin-top:12px;height:74px;background:repeating-linear-gradient(135deg,rgba(128,128,128,.32) 0 3px,transparent 3px 8px);border:1px solid rgba(128,128,128,.35)"></div>
+            </div>
+            <button onClick="{{ verPdfVal }}" style="margin-top:11px;width:100%;min-height:56px;border:1px solid var(--line-2);border-radius:2px;background:var(--panel);cursor:pointer;font:600 12px 'IBM Plex Mono',monospace;letter-spacing:.06em;color:var(--ink)" style-hover="background:var(--bg)">ABRIR PDF COMPLETO</button>
+          </div>
+
+          <div style="background:var(--panel);border:2px solid var(--ink);display:flex;overflow:hidden">
+            <span style="width:8px;background:repeating-linear-gradient(135deg,var(--warn) 0 6px,transparent 6px 12px);flex:none"></span>
+            <div style="flex:1;padding:13px 13px 12px">
+              <div style="font:600 9px 'IBM Plex Mono',monospace;letter-spacing:.14em;color:var(--ink-3)">ANTES DE APROBAR · {{ checksLabel }}</div>
+              <div style="margin-top:6px;font:400 11.5px/1.5 'IBM Plex Sans';color:var(--ink-2)">Al aprobar, esta versión queda disponible en terreno y la IA empieza a citarla como fuente. La anterior pasa a archivada.</div>
+              <div style="margin-top:12px;display:flex;flex-direction:column;gap:2px">
+                <sc-for list="{{ checks }}" as="k" hint-placeholder-count="3">
+                  <button onClick="{{ k.toggle }}" style="min-height:56px;display:flex;align-items:center;gap:12px;background:transparent;border:0;border-top:1px solid var(--line);cursor:pointer;text-align:left;font-family:inherit;padding:8px 0">
+                    <sc-if value="{{ k.on }}"><span style="width:26px;height:26px;background:var(--signal);flex:none;display:flex;align-items:center;justify-content:center"><span style="width:11px;height:11px;background:var(--signal-ink)"></span></span></sc-if>
+                    <sc-if value="{{ k.off }}"><span style="width:26px;height:26px;border:2px solid var(--line-2);flex:none"></span></sc-if>
+                    <span style="flex:1;font:500 12.5px/1.4 'IBM Plex Sans';color:var(--ink)">{{ k.label }}</span>
+                  </button>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="flex:none;border-top:1px solid var(--line-2);background:var(--panel);padding:12px 12px 14px;display:flex;gap:10px">
+          <button onClick="{{ abrirRechazo }}" style="flex:1;min-height:64px;border:1px solid var(--bad);border-radius:3px;background:transparent;cursor:pointer;font:700 13px Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--bad)">Rechazar</button>
+          <sc-if value="{{ checksOk }}"><button onClick="{{ pedirAprobar }}" style="flex:1;min-height:64px;border:0;border-radius:3px;background:var(--ok);color:var(--ok-ink);cursor:pointer;font:700 13px Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase">Aprobar</button></sc-if>
+          <sc-if value="{{ checksFaltan }}"><div style="flex:1;min-height:64px;border:1px solid var(--line);border-radius:3px;background:var(--panel-2);display:flex;align-items:center;justify-content:center;text-align:center;font:600 10px/1.35 'IBM Plex Mono',monospace;color:var(--ink-3);padding:0 8px">APROBAR<br>FALTAN VERIFICACIONES</div></sc-if>
+        </div>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{ sDocs }}">
+      <div style="flex:1;min-height:0;display:flex;flex-direction:column">
+        <div style="flex:none;background:var(--panel);border-bottom:1px solid var(--line)">
+          <div style="height:58px;display:flex;align-items:center;padding:0 6px">
+            <button onClick="{{ openDrawer }}" style="width:52px;height:52px;border:0;background:transparent;cursor:pointer;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px">
+              <span style="width:20px;height:2px;background:var(--ink)"></span><span style="width:20px;height:2px;background:var(--ink)"></span><span style="width:14px;height:2px;background:var(--signal)"></span>
+            </button>
+            <div style="flex:1"><div style="font:600 9px 'IBM Plex Mono',monospace;letter-spacing:.18em;color:var(--signal)">PANEL ADMINISTRATIVO</div><div style="margin-top:3px;font:700 17px/1 Archivo,sans-serif;color:var(--ink)">Gestión de documentos</div></div>
+          </div>
+          <div style="display:flex;gap:7px;padding:0 14px 12px;overflow-x:auto">
+            <span style="display:flex;align-items:center;gap:7px;height:40px;padding:0 11px;background:var(--signal-soft);border:1px solid var(--signal);border-radius:2px;font:500 11.5px 'IBM Plex Sans';color:var(--ink);white-space:nowrap"><span style="font:600 9px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:var(--signal)">EQUIPO</span>930E ▾</span>
+            <span style="display:flex;align-items:center;height:40px;padding:0 11px;border:1px solid var(--line-2);border-radius:2px;font:500 11.5px 'IBM Plex Sans';color:var(--ink-2);white-space:nowrap">Componente ▾</span>
+            <span style="display:flex;align-items:center;height:40px;padding:0 11px;border:1px solid var(--line-2);border-radius:2px;font:500 11.5px 'IBM Plex Sans';color:var(--ink-2);white-space:nowrap">Categoría ▾</span>
+            <span style="display:flex;align-items:center;height:40px;padding:0 11px;border:1px solid var(--line-2);border-radius:2px;font:500 11.5px 'IBM Plex Sans';color:var(--ink-2);white-space:nowrap">Estado ▾</span>
+          </div>
+        </div>
+
+        <div style="flex:1;overflow-y:auto;padding:14px 14px 24px;display:flex;flex-direction:column;gap:12px">
+          <sc-if value="{{ gBanner }}">
+            <div style="display:flex;align-items:flex-start;gap:10px;background:var(--ok-soft);border-left:3px solid var(--ok);padding:12px">
+              <span style="width:9px;height:9px;background:var(--ok);margin-top:3px;flex:none"></span>
+              <span style="flex:1;font:500 12px/1.45 'IBM Plex Sans';color:var(--ink)">{{ gBanner }}</span>
+              <span onClick="{{ cerrarBanner }}" style="font:600 10px 'IBM Plex Mono',monospace;color:var(--ink-2);cursor:pointer;padding:2px 4px">OK</span>
+            </div>
+          </sc-if>
+          <sc-for list="{{ docs }}" as="d" hint-placeholder-count="4">
+            <div style="background:var(--panel);border:1px solid var(--line-2)">
+              <div style="padding:12px 13px;display:flex;flex-direction:column;gap:8px">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                  <span style="font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.06em;color:var(--signal);border:1px solid var(--signal);padding:3px 6px;border-radius:2px">{{ d.cod }}</span>
+                  <span style="display:flex;align-items:center;gap:6px;font:600 9px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:var(--ok)"><span style="width:8px;height:8px;background:var(--ok)"></span>{{ d.estado }}</span>
+                </div>
+                <div style="font:600 15.5px/1.25 Archivo,sans-serif;color:var(--ink);text-wrap:pretty">{{ d.titulo }}</div>
+                <div style="display:flex;flex-wrap:wrap;gap:4px 14px;font:400 11px 'IBM Plex Sans';color:var(--ink-2)">
+                  <span>{{ d.equipo }}</span><span>·</span><span>{{ d.comp }}</span><span>·</span><span>{{ d.cat }}</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:9px">
+                  <span style="font:500 9px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:var(--ink-3)">VERSIÓN ACTIVA</span>
+                  <span style="font:600 12px 'IBM Plex Mono',monospace;color:var(--ink)">{{ d.activa }}</span>
+                </div>
+              </div>
+              <button onClick="{{ d.toggle }}" style="width:100%;min-height:44px;border:0;border-top:1px solid var(--line);background:var(--panel-2);cursor:pointer;font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:var(--ink-2)">{{ d.histLabel }}</button>
+              <sc-if value="{{ d.abierto }}">
+                <div style="border-top:1px solid var(--line);padding:11px 13px;display:flex;flex-direction:column;gap:9px">
+                  <sc-for list="{{ d.hist }}" as="h" hint-placeholder-count="3">
+                    <div style="display:flex;flex-direction:column;gap:6px;padding-bottom:9px;border-bottom:1px solid var(--line)">
+                      <div style="display:flex;align-items:center;gap:9px">
+                        <span style="font:600 12px 'IBM Plex Mono',monospace;color:var(--ink);width:26px;flex:none">{{ h.v }}</span>
+                        <sc-if value="{{ h.esAprob }}"><span style="font:600 9px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:var(--ok);background:var(--ok-soft);padding:3px 5px;border-radius:2px">{{ h.est }}</span></sc-if>
+                        <sc-if value="{{ h.esArch }}"><span style="font:600 9px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:var(--ink-3);border:1px solid var(--line-2);padding:3px 5px;border-radius:2px">{{ h.est }}</span></sc-if>
+                        <sc-if value="{{ h.esPend }}"><span style="font:600 9px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:var(--warn);background:var(--signal-soft);padding:3px 5px;border-radius:2px">{{ h.est }}</span></sc-if>
+                        <sc-if value="{{ h.esRech }}"><span style="font:600 9px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:var(--bad);border:1px solid var(--bad);padding:3px 5px;border-radius:2px">{{ h.est }}</span></sc-if>
+                        <span style="flex:1;text-align:right;font:400 10.5px 'IBM Plex Mono',monospace;color:var(--ink-3)">{{ h.fecha }}</span>
+                      </div>
+                      <div style="font:400 10.5px 'IBM Plex Mono',monospace;color:var(--ink-3);padding-left:35px">{{ h.autor }}</div>
+                      <sc-if value="{{ h.tieneNota }}">
+                        <div style="margin-left:35px;border-left:3px solid var(--bad);padding:2px 0 2px 10px;font:400 11.5px/1.5 'IBM Plex Sans';color:var(--ink-2)">{{ h.nota }}</div>
+                      </sc-if>
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-if>
+              <div style="display:flex;border-top:1px solid var(--line)">
+                <button onClick="{{ d.subir }}" style="flex:1;min-height:48px;border:0;background:transparent;cursor:pointer;font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.06em;color:var(--signal)" style-hover="background:var(--signal-soft)">SUBIR NUEVA VERSIÓN</button>
+                <button onClick="{{ d.baja }}" style="width:110px;min-height:48px;border:0;border-left:1px solid var(--line);background:transparent;cursor:pointer;font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.06em;color:var(--ink-3)" style-hover="background:var(--panel-2)">DAR DE BAJA</button>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{ navAdmin }}">
+      <div style="flex:none;display:flex;border-top:1px solid var(--line-2);background:var(--panel)">
+        <button onClick="{{ goAdmin }}" style="flex:1;height:74px;border:0;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;position:relative;font-family:inherit">
+          <sc-if value="{{ sAdmin }}"><span style="position:absolute;top:0;left:0;right:0;height:3px;background:var(--signal)"></span></sc-if>
+          <span style="display:flex;align-items:flex-end;gap:3px;height:17px"><span style="width:5px;height:9px;background:var(--ink-3)"></span><span style="width:5px;height:17px;background:var(--ink-3)"></span><span style="width:5px;height:13px;background:var(--ink-3)"></span></span>
+          <sc-if value="{{ sAdmin }}"><span style="font:600 11px 'IBM Plex Sans';color:var(--signal)">Panel</span></sc-if>
+          <sc-if value="{{ noAdmin }}"><span style="font:400 11px 'IBM Plex Sans';color:var(--ink-3)">Panel</span></sc-if>
+        </button>
+        <button onClick="{{ goCola }}" style="flex:1;height:74px;border:0;border-left:1px solid var(--line);background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;position:relative;font-family:inherit">
+          <sc-if value="{{ sValidaciones }}"><span style="position:absolute;top:0;left:0;right:0;height:3px;background:var(--signal)"></span></sc-if>
+          <span style="position:relative;display:flex;align-items:center;justify-content:center">
+            <span style="width:18px;height:18px;border:2px solid var(--ink-3);clip-path:polygon(0 0,100% 0,100% 100%,0 100%)"></span>
+            <sc-if value="{{ colaHay }}"><span style="position:absolute;top:-7px;right:-11px;min-width:18px;height:18px;padding:0 4px;background:var(--signal);color:var(--signal-ink);border-radius:9px;display:flex;align-items:center;justify-content:center;font:700 10px 'IBM Plex Mono',monospace">{{ colaCount }}</span></sc-if>
+          </span>
+          <sc-if value="{{ sValidaciones }}"><span style="font:600 10.5px 'IBM Plex Sans';color:var(--signal)">Validaciones</span></sc-if>
+          <sc-if value="{{ noValidaciones }}"><span style="font:400 10.5px 'IBM Plex Sans';color:var(--ink-3)">Validaciones</span></sc-if>
+        </button>
+        <button onClick="{{ goDocs }}" style="flex:1;height:74px;border:0;border-left:1px solid var(--line);background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;position:relative;font-family:inherit">
+          <sc-if value="{{ sDocs }}"><span style="position:absolute;top:0;left:0;right:0;height:3px;background:var(--signal)"></span></sc-if>
+          <span style="width:15px;height:19px;background:var(--ink-3);clip-path:polygon(0 0,68% 0,100% 24%,100% 100%,0 100%)"></span>
+          <sc-if value="{{ sDocs }}"><span style="font:600 10.5px 'IBM Plex Sans';color:var(--signal)">Documentos</span></sc-if>
+          <sc-if value="{{ noDocs }}"><span style="font:400 10.5px 'IBM Plex Sans';color:var(--ink-3)">Documentos</span></sc-if>
+        </button>
+        <button onClick="{{ goGestion }}" style="flex:1;height:74px;border:0;border-left:1px solid var(--line);background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;position:relative;font-family:inherit">
+          <sc-if value="{{ sGestion }}"><span style="position:absolute;top:0;left:0;right:0;height:3px;background:var(--signal)"></span></sc-if>
+          <span style="display:grid;grid-template-columns:7px 7px;gap:3px"><span style="height:7px;background:var(--ink-3)"></span><span style="height:7px;background:var(--ink-3)"></span><span style="height:7px;background:var(--ink-3)"></span><span style="height:7px;border:1px solid var(--ink-3)"></span></span>
+          <sc-if value="{{ sGestion }}"><span style="font:600 10.5px 'IBM Plex Sans';color:var(--signal)">Parámetros</span></sc-if>
+          <sc-if value="{{ noGestion }}"><span style="font:400 10.5px 'IBM Plex Sans';color:var(--ink-3)">Parámetros</span></sc-if>
+        </button>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{ form }}">
+        <div onClick="{{ cerrarForm }}" style="position:absolute;inset:0;background:rgba(10,9,8,.6);z-index:30"></div>
+        <div style="position:absolute;left:14px;right:14px;top:50%;transform:translateY(-50%);background:var(--panel);border:1px solid var(--line-2);border-top:4px solid var(--signal);z-index:31;padding:18px 16px 16px;animation:faiIn .16s ease-out;max-height:78%;overflow-y:auto">
+          <sc-if value="{{ esVersion }}">
+            <div style="font:700 20px/1.15 Archivo,sans-serif;color:var(--ink)">Subir nueva versión</div>
+            <div style="margin-top:7px;font:400 11.5px/1.5 'IBM Plex Sans';color:var(--ink-2)">{{ versionDoc }} · {{ versionTitulo }}</div>
+            <div style="margin-top:16px;display:flex;flex-direction:column;gap:14px">
+              <div>
+                <div style="font:600 9px 'IBM Plex Mono',monospace;letter-spacing:.14em;color:var(--ink-3);margin-bottom:6px">ARCHIVO PDF</div>
+                <div style="min-height:96px;border:2px dashed var(--line-2);background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:12px">
+                  <span style="width:26px;height:32px;background:var(--ink-3);clip-path:polygon(0 0,68% 0,100% 24%,100% 100%,0 100%)"></span>
+                  <span style="font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.06em;color:var(--ink-2)">SELECCIONAR PDF</span>
+                  <span style="font:400 10px 'IBM Plex Mono',monospace;color:var(--ink-3)">MÁX. 60 MB</span>
+                </div>
+              </div>
+              <div>
+                <div style="font:600 9px 'IBM Plex Mono',monospace;letter-spacing:.14em;color:var(--ink-3);margin-bottom:6px">NOTAS DE LA VERSIÓN</div>
+                <div style="min-height:64px;border:1px solid var(--line-2);background:var(--bg);padding:12px;font:400 13px 'IBM Plex Sans';color:var(--ink-3)">Qué cambió respecto de la versión anterior…</div>
+              </div>
+              <div style="display:flex;gap:10px;padding:11px 12px;background:var(--panel-2)">
+                <span style="width:3px;background:var(--warn);flex:none"></span>
+                <span style="font:400 11.5px/1.5 'IBM Plex Sans';color:var(--ink-2)">Queda en estado pendiente. No llega a terreno ni la IA la cita hasta que un validador la apruebe.</span>
+              </div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ formHasFields }}">
+            <div style="font:700 20px/1.15 Archivo,sans-serif;color:var(--ink)">{{ formTitle }}</div>
+            <div style="margin-top:7px;font:400 11.5px/1.5 'IBM Plex Sans';color:var(--ink-2)">{{ formSub }}</div>
+            <div style="margin-top:16px;display:flex;flex-direction:column;gap:14px">
+              <sc-for list="{{ formFields }}" as="f" hint-placeholder-count="3">
+                <div>
+                  <div style="font:600 9px 'IBM Plex Mono',monospace;letter-spacing:.14em;color:var(--ink-3);margin-bottom:6px">{{ f.label }}</div>
+                  <div style="min-height:58px;border:1px solid var(--line-2);background:var(--bg);display:flex;align-items:center;justify-content:space-between;padding:0 13px;font:400 14px 'IBM Plex Sans';color:var(--ink)">
+                    <span>{{ f.value }}</span>
+                    <sc-if value="{{ f.sel }}"><span style="font:600 12px 'IBM Plex Mono',monospace;color:var(--signal)">▾</span></sc-if>
+                  </div>
+                  <div style="margin-top:5px;font:400 10px 'IBM Plex Mono',monospace;color:var(--ink-3)">{{ f.hint }}</div>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+          <div style="margin-top:20px;display:flex;gap:10px">
+            <button onClick="{{ cerrarForm }}" style="flex:1;min-height:56px;border:1px solid var(--line-2);border-radius:3px;background:transparent;color:var(--ink);font:600 13px 'IBM Plex Sans';cursor:pointer">Cancelar</button>
+            <button onClick="{{ guardarForm }}" style="flex:1;min-height:56px;border:0;border-radius:3px;background:var(--signal);color:var(--signal-ink);font:700 13px Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer">Guardar</button>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ confirm }}">
+        <div onClick="{{ cerrarConfirm }}" style="position:absolute;inset:0;background:rgba(10,9,8,.6);z-index:30"></div>
+        <div style="position:absolute;left:14px;right:14px;top:50%;transform:translateY(-50%);background:var(--panel);border:1px solid var(--line-2);border-top:4px solid var(--signal);z-index:31;padding:18px 16px 16px;animation:faiIn .16s ease-out">
+          <div style="font:700 20px/1.15 Archivo,sans-serif;color:var(--ink)">{{ cTitle }}</div>
+          <div style="margin-top:10px;font:400 13.5px/1.55 'IBM Plex Sans';color:var(--ink-2)">{{ cText }}</div>
+          <div style="margin-top:20px;display:flex;gap:10px">
+            <button onClick="{{ cerrarConfirm }}" style="flex:1;min-height:56px;border:1px solid var(--line-2);border-radius:3px;background:transparent;color:var(--ink);font:600 13px 'IBM Plex Sans';cursor:pointer">Cancelar</button>
+            <sc-if value="{{ cBad }}"><button onClick="{{ ejecutarConfirm }}" style="flex:1;min-height:56px;border:0;border-radius:3px;background:var(--bad);color:var(--bad-ink);font:700 13px Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer">{{ cOk }}</button></sc-if>
+            <sc-if value="{{ cOkTone }}"><button onClick="{{ ejecutarConfirm }}" style="flex:1;min-height:56px;border:0;border-radius:3px;background:var(--ok);color:var(--ok-ink);font:700 13px Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer">{{ cOk }}</button></sc-if>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ reject }}">
+        <div onClick="{{ cerrarRechazo }}" style="position:absolute;inset:0;background:rgba(10,9,8,.6);z-index:30"></div>
+        <div style="position:absolute;left:14px;right:14px;top:50%;transform:translateY(-50%);background:var(--panel);border:1px solid var(--line-2);border-top:4px solid var(--bad);z-index:31;padding:18px 16px 16px;animation:faiIn .16s ease-out">
+          <div style="font:700 20px/1.15 Archivo,sans-serif;color:var(--ink)">Rechazar {{ val.ver }} de {{ val.codigo }}</div>
+          <div style="margin-top:9px;font:400 13px/1.55 'IBM Plex Sans';color:var(--ink-2)">El comentario es obligatorio: {{ val.autor }} lo recibe junto con el rechazo para poder corregir.</div>
+          <div style="margin-top:14px;min-height:104px;border:1px solid var(--bad);background:var(--bg);padding:12px;font:400 13px/1.5 'IBM Plex Sans';color:var(--ink-3)">Ej.: la tabla de torques de la pág. 22 no coincide con la especificación de fábrica…</div>
+          <div style="margin-top:18px;display:flex;gap:10px">
+            <button onClick="{{ cerrarRechazo }}" style="flex:1;min-height:56px;border:1px solid var(--line-2);border-radius:3px;background:transparent;color:var(--ink);font:600 13px 'IBM Plex Sans';cursor:pointer">Cancelar</button>
+            <button onClick="{{ enviarRechazo }}" style="flex:1;min-height:56px;border:0;border-radius:3px;background:var(--bad);color:#FFFFFF;font:700 13px Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer">Rechazar</button>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ drawer }}">
+        <div onClick="{{ closeDrawer }}" style="position:absolute;inset:0;background:rgba(10,9,8,.55);z-index:20"></div>
+        <div style="position:absolute;top:0;bottom:0;left:0;width:322px;background:var(--panel);border-right:1px solid var(--line-2);z-index:21;display:flex;flex-direction:column;animation:faiSlide .2s ease-out">
+          <div style="padding:22px 18px 18px;border-bottom:1px solid var(--line);background:var(--panel-2)">
+            <div style="display:flex;align-items:center;gap:12px">
+              <span style="width:52px;height:52px;background:var(--signal);color:var(--signal-ink);display:flex;align-items:center;justify-content:center;font:600 17px 'IBM Plex Mono',monospace;border-radius:2px">AD</span>
+              <span><span style="display:block;font:700 19px/1.1 Archivo,sans-serif;color:var(--ink)">Ana Domínguez</span><span style="display:block;margin-top:4px;font:400 11px 'IBM Plex Mono',monospace;color:var(--ink-3)">ADMIN DE DOCUMENTOS</span></span>
+            </div>
+            <div style="margin-top:16px;display:flex;align-items:center;justify-content:space-between;padding:11px 12px;background:var(--panel);border:1px solid var(--line-2);border-left:3px solid var(--signal);border-radius:2px">
+              <span><span style="display:block;font:500 9px 'IBM Plex Mono',monospace;letter-spacing:.14em;color:var(--ink-3)">FAENA ACTIVA</span><span style="display:block;margin-top:3px;font:600 15px 'IBM Plex Sans';color:var(--ink)">Faena Norte</span></span>
+              <span onClick="{{ goFaenas }}" style="font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:var(--signal);cursor:pointer;padding:8px">CAMBIAR</span>
+            </div>
+          </div>
+          <div style="flex:1;overflow-y:auto;padding:14px 0 8px">
+            <div style="padding:0 18px 8px;font:600 9px 'IBM Plex Mono',monospace;letter-spacing:.16em;color:var(--ink-3)">TRABAJO DIARIO</div>
+            <sc-for list="{{ navTrabajo }}" as="d" hint-placeholder-count="3">
+              <button onClick="{{ d.go }}" style="width:100%;min-height:62px;display:flex;align-items:center;gap:12px;padding:9px 18px;background:transparent;border:0;border-left:3px solid transparent;cursor:pointer;text-align:left;font-family:inherit" style-hover="background:var(--panel-2)">
+                <sc-if value="{{ d.on }}"><span style="position:absolute;margin-left:-15px;width:3px;height:62px;background:var(--signal)"></span></sc-if>
+                <span style="flex:1;min-width:0">
+                  <sc-if value="{{ d.on }}"><span style="display:block;font:600 15px 'IBM Plex Sans';color:var(--signal)">{{ d.label }}</span></sc-if>
+                  <sc-if value="{{ d.off }}"><span style="display:block;font:500 15px 'IBM Plex Sans';color:var(--ink)">{{ d.label }}</span></sc-if>
+                  <span style="display:block;margin-top:3px;font:400 11px/1.35 'IBM Plex Sans';color:var(--ink-3)">{{ d.sub }}</span>
+                </span>
+                <sc-if value="{{ d.conBadge }}"><span style="min-width:26px;height:26px;padding:0 7px;background:var(--signal);color:var(--signal-ink);border-radius:2px;display:flex;align-items:center;justify-content:center;font:700 13px 'IBM Plex Mono',monospace;flex:none">{{ d.badge }}</span></sc-if>
+              </button>
+            </sc-for>
+
+            <div style="margin:14px 0 8px;padding:14px 18px 0;border-top:1px solid var(--line);font:600 9px 'IBM Plex Mono',monospace;letter-spacing:.16em;color:var(--ink-3)">CONSULTA</div>
+            <sc-for list="{{ navConsulta }}" as="d" hint-placeholder-count="2">
+              <button onClick="{{ d.go }}" style="width:100%;min-height:58px;display:flex;align-items:center;gap:12px;padding:8px 18px;background:transparent;border:0;cursor:pointer;text-align:left;font-family:inherit" style-hover="background:var(--panel-2)">
+                <span style="flex:1;min-width:0">
+                  <sc-if value="{{ d.on }}"><span style="display:block;font:600 15px 'IBM Plex Sans';color:var(--signal)">{{ d.label }}</span></sc-if>
+                  <sc-if value="{{ d.off }}"><span style="display:block;font:500 15px 'IBM Plex Sans';color:var(--ink)">{{ d.label }}</span></sc-if>
+                  <span style="display:block;margin-top:3px;font:400 11px/1.35 'IBM Plex Sans';color:var(--ink-3)">{{ d.sub }}</span>
+                </span>
+              </button>
+            </sc-for>
+
+            <div style="margin:14px 0 8px;padding:14px 18px 0;border-top:1px solid var(--line);font:600 9px 'IBM Plex Mono',monospace;letter-spacing:.16em;color:var(--ink-3)">CONFIGURACIÓN</div>
+            <sc-for list="{{ navConfig }}" as="d" hint-placeholder-count="2">
+              <button onClick="{{ d.go }}" style="width:100%;min-height:58px;display:flex;align-items:center;gap:12px;padding:8px 18px;background:transparent;border:0;cursor:pointer;text-align:left;font-family:inherit" style-hover="background:var(--panel-2)">
+                <span style="flex:1;min-width:0">
+                  <sc-if value="{{ d.on }}"><span style="display:block;font:600 15px 'IBM Plex Sans';color:var(--signal)">{{ d.label }}</span></sc-if>
+                  <sc-if value="{{ d.off }}"><span style="display:block;font:500 15px 'IBM Plex Sans';color:var(--ink)">{{ d.label }}</span></sc-if>
+                  <span style="display:block;margin-top:3px;font:400 11px/1.35 'IBM Plex Sans';color:var(--ink-3)">{{ d.sub }}</span>
+                </span>
+              </button>
+            </sc-for>
+            <div style="margin:10px 18px 4px;padding:11px 12px;background:var(--panel-2);display:flex;gap:10px">
+              <span style="width:3px;background:var(--ink-3);flex:none"></span>
+              <span style="font:400 11px/1.55 'IBM Plex Sans';color:var(--ink-2)">Mantenedores es visible por tu rol de Admin de Documentos. Un Validador de Documentos ve solo Validaciones y las secciones de consulta.</span>
+            </div>
+          </div>
+          <button onClick="{{ goLogin }}" style="min-height:64px;border:0;border-top:1px solid var(--line);background:transparent;cursor:pointer;font:600 14px 'IBM Plex Sans';color:var(--bad);text-align:left;padding:0 18px;font-family:inherit">Cerrar sesión</button>
+        </div>
+      </sc-if>
+    </div>
+    </sc-if>
+
+  </x-import>
+  </div>
+
+  <sc-if value="{{ showSheet }}" hint-placeholder-val="{{ true }}">
+  <div class="{{ themeClass }}" style="width:600px;flex:none;background:var(--bg);border:1px solid var(--line-2);color:var(--ink)">
+    <div style="padding:24px 26px 20px;border-bottom:1px solid var(--line-2);background:var(--panel)">
+      <div style="font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.16em;color:var(--ink-3)">SISTEMA DE DISEÑO</div>
+      <div style="margin-top:10px;font:800 30px/1 Archivo,sans-serif;letter-spacing:-.025em;color:var(--ink)">FRENTE<span style="color:var(--signal)">AI</span> · BASE</div>
+      <div style="margin-top:12px;font:400 13.5px/1.6 'IBM Plex Sans';color:var(--ink-2);max-width:460px;text-wrap:pretty">Señalética industrial: esquinas casi rectas (2–3 px), líneas de 1 px en vez de sombras, tipografía condensada para títulos y monoespaciada para todo dato técnico. El naranja de seguridad marca la acción; el azul acero marca lo que dice la IA.</div>
+    </div>
+
+    <div style="padding:22px 26px;border-bottom:1px solid var(--line)">
+      <div style="font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.16em;color:var(--ink-3);margin-bottom:14px">MARCA</div>
+      <div style="display:flex;align-items:center;gap:28px">
+        <div style="display:flex;align-items:center;gap:12px">
+          <svg viewBox="0 0 64 84" style="width:38px;height:50px;display:block;flex:none"><g fill="var(--signal)"><path d="M25 26 L8 67 A36 36 0 0 0 56 67 L39 26 Z"></path><circle cx="32" cy="19" r="7"></circle><path d="M26.91 13.91 L23.02 10.02 L21.18 8.18 L25.07 12.07 Z" opacity=".6"></path><path d="M30.7 6 L33.3 6 L33.3 12 L30.7 12 Z" opacity=".6"></path><path d="M37.09 13.91 L40.98 10.02 L42.82 8.18 L38.93 12.07 Z" opacity=".6"></path></g></svg>
+          <div style="font:800 32px/1 Archivo,sans-serif;letter-spacing:-.03em;color:var(--ink)">FRENTE<span style="color:var(--signal)">AI</span></div>
+        </div>
+        <div style="font:400 11.5px/1.6 'IBM Plex Mono',monospace;color:var(--ink-2)">La lámpara de casco: el haz<br>que ilumina el frente de trabajo.</div>
+      </div>
+    </div>
+
+    <div style="padding:22px 26px;border-bottom:1px solid var(--line)">
+      <div style="font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.16em;color:var(--ink-3);margin-bottom:14px">PALETA · TOKEN / CLARO / OSCURO</div>
+      <div style="display:flex;flex-direction:column;gap:1px;background:var(--line)">
+        <sc-for list="{{ tokens }}" as="t" hint-placeholder-count="8">
+          <div style="display:flex;align-items:center;gap:14px;background:var(--panel);padding:9px 12px">
+            <span style="width:34px;height:34px;border:1px solid var(--line-2);flex:none;background:var(--panel-2)"><span style="display:block;width:100%;height:100%;background:{{ t.css }}"></span></span>
+            <span style="flex:1;font:600 12px 'IBM Plex Mono',monospace;color:var(--ink)">{{ t.name }}</span>
+            <span style="width:150px;font:400 11px 'IBM Plex Sans';color:var(--ink-2)">{{ t.role }}</span>
+            <span style="width:78px;font:400 11px 'IBM Plex Mono',monospace;color:var(--ink-3)">{{ t.light }}</span>
+            <span style="width:78px;font:400 11px 'IBM Plex Mono',monospace;color:var(--ink-3)">{{ t.dark }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+
+    <div style="padding:22px 26px;border-bottom:1px solid var(--line)">
+      <div style="font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.16em;color:var(--ink-3);margin-bottom:14px">TIPOGRAFÍA</div>
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div style="display:flex;align-items:baseline;gap:16px"><span style="width:118px;font:400 10px 'IBM Plex Mono',monospace;color:var(--ink-3)">ARCHIVO 700</span><span style="font:700 30px/1 Archivo,sans-serif;letter-spacing:-.02em;color:var(--ink)">Torque de montaje</span></div>
+        <div style="display:flex;align-items:baseline;gap:16px"><span style="width:118px;font:400 10px 'IBM Plex Mono',monospace;color:var(--ink-3)">ARCHIVO 600 · 17</span><span style="font:600 17px Archivo,sans-serif;color:var(--ink)">Mantenimiento de Blower AY</span></div>
+        <div style="display:flex;align-items:baseline;gap:16px"><span style="width:118px;font:400 10px 'IBM Plex Mono',monospace;color:var(--ink-3)">PLEX SANS 400 · 15</span><span style="font:400 15px/1.5 'IBM Plex Sans';color:var(--ink)">Cuerpo de texto y respuestas de la IA.</span></div>
+        <div style="display:flex;align-items:baseline;gap:16px"><span style="width:118px;font:400 10px 'IBM Plex Mono',monospace;color:var(--ink-3)">PLEX MONO 600 · 11</span><span style="font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.06em;color:var(--signal)">PTT-ELE-021 · 1.150 N·M · 0,25 MM</span></div>
+      </div>
+      <div style="margin-top:14px;font:400 11.5px/1.6 'IBM Plex Sans';color:var(--ink-2)">Mínimos: cuerpo 13 px, dato técnico 11 px en mono. Ningún target bajo 56 px; los principales, 64 px.</div>
+    </div>
+
+    <div style="padding:22px 26px;border-bottom:1px solid var(--line)">
+      <div style="font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.16em;color:var(--ink-3);margin-bottom:14px">BOTONES · 64 PX</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <button style="min-height:64px;border:0;border-radius:3px;background:var(--signal);color:var(--signal-ink);font:700 15px Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer">Primario</button>
+        <button style="min-height:64px;border:1px solid var(--line-2);border-radius:3px;background:transparent;color:var(--ink);font:600 15px 'IBM Plex Sans';cursor:pointer">Secundario</button>
+        <button style="min-height:64px;border:1px solid var(--ai);border-radius:3px;background:var(--ai-soft);color:var(--ai);font:600 13px 'IBM Plex Mono',monospace;letter-spacing:.06em;cursor:pointer">PREGUNTAR A LA IA</button>
+        <button style="min-height:64px;border:1px solid var(--bad);border-radius:3px;background:transparent;color:var(--bad);font:700 13px Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer">Destructivo</button>
+        <button style="min-height:64px;border:1px solid var(--line);border-radius:3px;background:var(--panel-2);color:var(--ink-3);font:600 15px 'IBM Plex Sans'">Deshabilitado</button>
+        <button style="min-height:64px;border:0;border-radius:3px;background:transparent;color:var(--signal);font:600 13px 'IBM Plex Mono',monospace;letter-spacing:.06em;cursor:pointer">TERCIARIO / EN FILA</button>
+      </div>
+    </div>
+
+    <div style="padding:22px 26px;border-bottom:1px solid var(--line)">
+      <div style="font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.16em;color:var(--ink-3);margin-bottom:14px">CAMPOS Y CHIPS</div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div><div style="font:600 9px 'IBM Plex Mono',monospace;letter-spacing:.14em;color:var(--ink-3);margin-bottom:6px">CAMPO</div><div style="min-height:64px;border:1px solid var(--line-2);border-radius:3px;background:var(--panel);display:flex;align-items:center;padding:0 14px;font:400 15px 'IBM Plex Sans';color:var(--ink)">Camión Electrónico 930E</div></div>
+        <div><div style="font:600 9px 'IBM Plex Mono',monospace;letter-spacing:.14em;color:var(--bad);margin-bottom:6px">CAMPO CON ERROR</div><div style="min-height:64px;border:1px solid var(--bad);border-radius:3px;background:var(--panel);display:flex;align-items:center;padding:0 14px;font:400 15px 'IBM Plex Sans';color:var(--ink)">—</div><div style="margin-top:6px;font:400 11.5px 'IBM Plex Sans';color:var(--bad)">Selecciona un componente para continuar.</div></div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px">
+          <span style="display:flex;align-items:center;gap:6px;height:34px;padding:0 10px;font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:var(--ok);background:var(--ok-soft);border-radius:2px"><span style="width:8px;height:8px;background:var(--ok)"></span>EN EL TELÉFONO</span>
+          <span style="display:flex;align-items:center;gap:6px;height:34px;padding:0 10px;font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:var(--ai);background:var(--ai-soft);border-radius:2px"><span style="width:8px;height:8px;background:var(--ai)"></span>DESCARGANDO 64%</span>
+          <span style="display:flex;align-items:center;gap:6px;height:34px;padding:0 10px;font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:var(--ink-3);border:1px solid var(--line-2);border-radius:2px"><span style="width:8px;height:8px;border:2px solid var(--ink-3)"></span>SOLO EN LÍNEA</span>
+          <span style="display:flex;align-items:center;gap:6px;height:34px;padding:0 10px;font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:var(--warn);background:var(--signal-soft);border-radius:2px"><span style="width:8px;height:8px;border:2px solid var(--warn)"></span>PENDIENTE DE VALIDAR</span>
+          <span style="display:flex;align-items:center;gap:6px;height:34px;padding:0 10px;font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:var(--bad);border:1px solid var(--bad);border-radius:2px">RECHAZADO</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="padding:22px 26px 28px">
+      <div style="font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.16em;color:var(--ink-3);margin-bottom:14px">DIÁLOGO</div>
+      <div style="background:var(--panel);border:1px solid var(--line-2);border-top:4px solid var(--signal);border-radius:3px;padding:20px 18px 16px;max-width:380px">
+        <div style="font:700 21px/1.15 Archivo,sans-serif;color:var(--ink)">¿Liberar 312 MB?</div>
+        <div style="margin-top:10px;font:400 14px/1.55 'IBM Plex Sans';color:var(--ink-2)">Se borran del teléfono 4 manuales que no abres desde marzo. Puedes volver a descargarlos en Wi-Fi.</div>
+        <div style="margin-top:20px;display:flex;gap:10px">
+          <button style="flex:1;min-height:56px;border:1px solid var(--line-2);border-radius:3px;background:transparent;color:var(--ink);font:600 13px 'IBM Plex Sans';cursor:pointer">Cancelar</button>
+          <button style="flex:1;min-height:56px;border:0;border-radius:3px;background:var(--signal);color:var(--signal-ink);font:700 13px Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer">Liberar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;light&quot;,&quot;dark&quot;],&quot;default&quot;:&quot;light&quot;,&quot;tsType&quot;:&quot;'light' | 'dark'&quot;,&quot;section&quot;:&quot;Prototipo&quot;},&quot;online&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Prototipo&quot;},&quot;showSystemSheet&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Prototipo&quot;}}">
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const p = props || {};
+    this._chat = React.createRef();
+    this.state = {
+      theme: p.theme === 'dark' ? 'dark' : 'light',
+      online: p.online !== false,
+      screen: 'admin',
+      drawer: true,
+      convList: false,
+      dialog: false,
+      q: '',
+      cat: 'todas',
+      draft: '',
+      sending: false,
+      syncing: false,
+      page: 184,
+      open: {},
+      dl: {},
+      visor: 'ARM-01',
+      convIdx: 0,
+      extra: 0,
+      rol: 'admin',
+      adminTab: 'resumen',
+      periodo: 'semanal',
+      gTab: 'equipos',
+      gBanner: null,
+      valIdx: 0,
+      checks: {},
+      openDoc: null,
+      form: null,
+      confirm: null,
+      reject: false,
+      aprobadas: [],
+    };
+    this.COLA = [
+      { codigo: 'PTT-ELE-022', ver: 'v2', titulo: 'Cambio de rodamiento de rueda motriz', equipo: 'Camión Electrónico 930E', comp: 'Mando Final', autor: 'M. Riquelme', cargo: 'ING. DE CONFIABILIDAD', cuando: 'HOY 08:14', tipo: 'NUEVA VERSIÓN', reemplaza: 'Reemplaza v1 · 14 feb 2026', peso: '6,2 MB · 88 pág.' },
+      { codigo: 'PHI-PC55-015', ver: 'v1', titulo: 'Cambio de mangueras de alta presión del brazo', equipo: 'Pala Hidráulica PC5500', comp: 'Circuito Hidráulico', autor: 'J. Cáceres', cargo: 'PLANIFICADOR DE MANTENIMIENTO', cuando: 'AYER 17:02', tipo: 'DOCUMENTO NUEVO', reemplaza: '', peso: '9,8 MB · 120 pág.' },
+      { codigo: 'PTT-ELE-020', ver: 'v3', titulo: 'Mantenimiento de Blower AY cada 500 h', equipo: 'Camión Electrónico 930E', comp: 'Blower AY', autor: 'C. Salinas', cargo: 'SUPERVISOR MECÁNICO', cuando: 'JUE 23 JUL', tipo: 'NUEVA VERSIÓN', reemplaza: 'Reemplaza v2 · 28 abr 2026', peso: '5,1 MB · 96 pág.' },
+    ];
+    this.EQUIPOS = [
+      { cod: 'CMN-930E', nombre: 'Camión Electrónico 930E', extra: 'Rajo Norte · 12 unidades', a: '6 componentes', b: '3 documentos', activo: true },
+      { cod: 'CMN-793F', nombre: 'Camión Electrónico 793F', extra: 'Rajo Norte · 8 unidades', a: '3 componentes', b: 'sin documentos', activo: true },
+      { cod: 'PAL-PC5500', nombre: 'Pala Hidráulica PC5500', extra: 'Frente 4 Sur · 2 unidades', a: '5 componentes', b: 'sin documentos', activo: true },
+      { cod: 'PER-DKS', nombre: 'Perforadora DKS SmartROC', extra: 'Plataforma 12 · 3 unidades', a: '2 componentes', b: 'sin documentos', activo: true },
+      { cod: 'CAR-994K', nombre: 'Cargador Frontal 994K', extra: 'Stock 2 · 1 unidad', a: '4 componentes', b: 'sin documentos', activo: false },
+    ];
+    this.COMPONENTES = [
+      { cod: 'CMP-MF', nombre: 'Mando Final', extra: 'Camión Electrónico 930E', a: '2 documentos', b: 'ARM-01 · PTT-ELE-021', activo: true },
+      { cod: 'CMP-AY', nombre: 'Blower AY', extra: 'Camión Electrónico 930E', a: '1 documento', b: 'PTT-ELE-020', activo: true },
+      { cod: 'CMP-ST', nombre: 'Suspensión Trasera', extra: 'Pala Hidráulica PC5500', a: 'sin documentos', b: '—', activo: true },
+      { cod: 'CMP-CH', nombre: 'Circuito Hidráulico', extra: 'Pala Hidráulica PC5500', a: 'sin documentos', b: '—', activo: true },
+      { cod: 'CMP-TP', nombre: 'Tren de Potencia', extra: 'Camión Electrónico 930E', a: '1 documento', b: 'ARM-01', activo: false },
+    ];
+    this.CATEGORIAS = [
+      { cod: 'CAT-PM', nombre: 'Procedimiento de Mantenimiento', extra: 'Paso a paso de intervención en terreno, con torques y tolerancias.', a: '2 documentos', b: 'usada por 2 equipos', activo: true },
+      { cod: 'CAT-DT', nombre: 'Documento Técnico', extra: 'Especificación de fábrica, planos y tablas de referencia.', a: '1 documento', b: 'usada por 1 equipo', activo: true },
+      { cod: 'CAT-IS', nombre: 'Instructivo de Seguridad', extra: 'Bloqueo, aislación de energía y permisos de trabajo.', a: 'sin documentos', b: 'recién creada', activo: false },
+    ];
+    this.DOCS = [
+      { cod: 'ARM-01', titulo: 'Especificaciones de armado y torques de fábrica', equipo: 'Camión Electrónico 930E', comp: 'Tren de Potencia', cat: 'Documento Técnico', activa: 'v4 · 03 may 2026', estado: 'ACTIVO',
+        hist: [ { v: 'v4', est: 'APROBADA', fecha: '03 may 2026', autor: 'Validó: P. Muñoz', nota: '' }, { v: 'v3', est: 'ARCHIVADA', fecha: '11 dic 2025', autor: 'Validó: P. Muñoz', nota: '' }, { v: 'v2', est: 'ARCHIVADA', fecha: '02 jul 2025', autor: 'Validó: R. Toro', nota: '' } ] },
+      { cod: 'PTT-ELE-021', titulo: 'Cambio de piñón de ataque — mando final', equipo: 'Camión Electrónico 930E', comp: 'Mando Final', cat: 'Procedimiento de Mantenimiento', activa: 'v2 · 12 jun 2026', estado: 'ACTIVO',
+        hist: [ { v: 'v2', est: 'APROBADA', fecha: '12 jun 2026', autor: 'Validó: P. Muñoz', nota: '' }, { v: 'v1', est: 'ARCHIVADA', fecha: '20 ene 2026', autor: 'Validó: P. Muñoz', nota: '' } ] },
+      { cod: 'PTT-ELE-020', titulo: 'Mantenimiento de Blower AY cada 500 h', equipo: 'Camión Electrónico 930E', comp: 'Blower AY', cat: 'Procedimiento de Mantenimiento', activa: 'v2 · 28 abr 2026', estado: 'ACTIVO',
+        hist: [ { v: 'v3', est: 'PENDIENTE', fecha: 'jue 23 jul 2026', autor: 'Subió: C. Salinas', nota: '' }, { v: 'v2', est: 'APROBADA', fecha: '28 abr 2026', autor: 'Validó: R. Toro', nota: '' }, { v: 'v1', est: 'ARCHIVADA', fecha: '15 nov 2025', autor: 'Validó: R. Toro', nota: '' } ] },
+      { cod: 'PHI-PC55-014', titulo: 'Suspensión trasera: inspección y carga de nitrógeno', equipo: 'Pala Hidráulica PC5500', comp: 'Suspensión Trasera', cat: 'Procedimiento de Mantenimiento', activa: 'v1 · 19 mar 2026', estado: 'ACTIVO',
+        hist: [ { v: 'v2', est: 'RECHAZADA', fecha: '02 jul 2026', autor: 'Rechazó: P. Muñoz', nota: 'La tabla de presiones no coincide con la del fabricante (pág. 22). Corregir y volver a subir.' }, { v: 'v1', est: 'APROBADA', fecha: '19 mar 2026', autor: 'Validó: P. Muñoz', nota: '' } ] },
+    ];
+    this.PERIODOS = {
+      semanal: { labels: ['L', 'M', 'M', 'J', 'V', 'S', 'D'], vals: [1, 0, 2, 1, 3, 0, 1], consultas: '412', delta: '+18% vs semana anterior' },
+      mensual: { labels: ['S1', 'S2', 'S3', 'S4'], vals: [4, 6, 3, 7], consultas: '1.684', delta: '+12% vs mes anterior' },
+      anual: { labels: ['E', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'], vals: [2, 4, 3, 6, 5, 7, 6, 8, 5, 9, 7, 10], consultas: '18.240', delta: '+34% vs 2025' },
+    };
+    this.MAN = [
+      { codigo: 'ARM-01', titulo: 'Especificaciones de armado y torques de fábrica', cat: 'Documento Técnico', equipo: 'Camión Electrónico 930E', comp: 'Tren de Potencia', fecha: '03 may 2026 · v4', peso: '21,7 MB', pags: 388, estado: 'offline' },
+      { codigo: 'PTT-ELE-021', titulo: 'Cambio de piñón de ataque — mando final', cat: 'Procedimiento de Mantenimiento', equipo: 'Camión Electrónico 930E', comp: 'Mando Final', fecha: '12 jun 2026 · v2', peso: '8,4 MB', pags: 212, estado: 'offline' },
+      { codigo: 'PTT-ELE-020', titulo: 'Mantenimiento de Blower AY cada 500 h', cat: 'Procedimiento de Mantenimiento', equipo: 'Camión Electrónico 930E', comp: 'Blower AY', fecha: '28 abr 2026 · v3', peso: '5,1 MB', pags: 96, estado: 'descargando' },
+      { codigo: 'PHI-PC55-014', titulo: 'Suspensión trasera: inspección y carga de nitrógeno', cat: 'Procedimiento de Mantenimiento', equipo: 'Pala Hidráulica PC5500', comp: 'Suspensión Trasera', fecha: '19 mar 2026 · v1', peso: '12,9 MB', pags: 154, estado: 'nube' },
+      { codigo: 'DT-HYD-007', titulo: 'Sistema hidráulico principal: planos y presiones de trabajo', cat: 'Documento Técnico', equipo: 'Pala Hidráulica PC5500', comp: 'Circuito Hidráulico', fecha: '07 feb 2026 · v6', peso: '34,2 MB', pags: 441, estado: 'nube' },
+      { codigo: 'PTT-MEC-033', titulo: 'Cambio de aceite y filtros de mandos finales', cat: 'Procedimiento de Mantenimiento', equipo: 'Camión Electrónico 930E', comp: 'Mando Final', fecha: '22 ene 2026 · v2', peso: '3,8 MB', pags: 44, estado: 'offline' },
+    ];
+    this.BASE_MSGS = [
+      { role: 'user', text: '¿Cuál es el torque de montaje del piñón de ataque?' },
+      { role: 'ai', text: 'El montaje se hace en dos etapas: 550 N·m de asentamiento y 1.150 N·m como torque final, en secuencia cruzada. Antes del apriete final el juego axial debe quedar entre 0,25 y 0,40 mm.',
+        citas: [
+          { codigo: 'ARM-01', titulo: 'Especificaciones de armado y torques de fábrica', ref: 'PÁG. 184 · SEC. 7.3', frag: '«Etapa 1: 550 N·m. Etapa 2 (final, secuencia cruzada): 1.150 N·m. Juego axial admisible del piñón de ataque: 0,25 a 0,40 mm.»', page: 184 },
+          { codigo: 'PTT-ELE-021', titulo: 'Cambio de piñón de ataque — mando final', ref: 'PÁG. 57 · SEC. 4.2', frag: '«Verifique el juego axial con reloj comparador antes del torque final. Fuera de rango, sustituya el espaciador de ajuste.»', page: 57 },
+        ] },
+      { role: 'user', text: '¿Puedo usar grasa marina en el pin de sujeción?' },
+      { role: 'ai', noInfo: true, text: 'No tengo esa información. Los manuales aprobados de Faena Norte no especifican grasa marina para ese pin; solo indican grasa NLGI 2 de litio complejo.' },
+    ];
+    this.CONVS = [
+      { titulo: 'Torque de montaje del piñón de ataque', meta: '930E · MANDO FINAL · HACE 12 MIN' },
+      { titulo: 'Presión de nitrógeno en suspensión trasera', meta: 'PC5500 · SUSPENSIÓN · AYER 21:40' },
+      { titulo: 'Intervalo de cambio de filtros del Blower AY', meta: '930E · BLOWER AY · LUN 20 JUL' },
+    ];
+    this.EXTRA = { role: 'ai', text: 'El juego axial se mide con reloj comparador apoyado en la punta del piñón: 0,25 a 0,40 mm. Si excede 0,40 mm, cambia el espaciador de ajuste antes de aplicar el torque final.',
+      citas: [{ codigo: 'PTT-ELE-021', titulo: 'Cambio de piñón de ataque — mando final', ref: 'PÁG. 57 · SEC. 4.2', frag: '«Juego axial: 0,25–0,40 mm. Corrija con espaciador de ajuste; no compense con torque.»', page: 57 }] };
+    this.TOKENS = [
+      { name: '--bg', role: 'Lienzo de pantalla', light: '#F2F0EB', dark: '#141312', css: 'var(--bg)' },
+      { name: '--panel', role: 'Superficie de tarjeta', light: '#FFFFFF', dark: '#1C1B19', css: 'var(--panel)' },
+      { name: '--ink', role: 'Texto principal', light: '#141210', dark: '#F4F1EB', css: 'var(--ink)' },
+      { name: '--ink-2', role: 'Texto secundario', light: '#57514A', dark: '#ADA69D', css: 'var(--ink-2)' },
+      { name: '--signal', role: 'Acción y marca', light: '#A94F00', dark: '#FF9524', css: 'var(--signal)' },
+      { name: '--ai', role: 'Voz de la IA', light: '#1C5C7A', dark: '#77C4E4', css: 'var(--ai)' },
+      { name: '--ok', role: 'Offline listo / al día', light: '#1E6B45', dark: '#5CC98F', css: 'var(--ok)' },
+      { name: '--warn', role: 'Sin conexión / pendiente', light: '#8A5A00', dark: '#E3AC42', css: 'var(--warn)' },
+      { name: '--bad', role: 'Rechazo y salida', light: '#A32D1F', dark: '#FF8574', css: 'var(--bad)' },
+    ];
+  }
+
+  componentWillUnmount() { clearTimeout(this._t1); clearTimeout(this._t2); }
+
+  componentDidMount() { this.stickChat(); }
+
+  componentDidUpdate() { this.stickChat(); }
+
+  stickChat() {
+    const el = this._chat && this._chat.current;
+    if (el && this.state.screen === 'chat') el.scrollTop = el.scrollHeight;
+  }
+
+  go(screen) {
+    return () => this.setState({ screen, drawer: false, convList: false, dialog: false });
+  }
+
+  msgList() {
+    return this.state.extra ? this.BASE_MSGS.concat([{ role: 'user', text: this.state.userExtra || '¿Cómo mido el juego axial?' }, this.EXTRA]) : this.BASE_MSGS;
+  }
+
+  renderVals() {
+    const s = this.state;
+    const dark = s.theme === 'dark';
+    const online = s.online;
+
+    const screens = [
+      ['01', 'Login', 'login'], ['02', 'Selección de faena', 'faenas'], ['03', 'Dashboard', 'inicio'],
+      ['04', 'Chat con la IA', 'chat'], ['05', 'Biblioteca técnica', 'biblioteca'], ['06', 'Visor de PDF', 'visor'],
+      ['07', 'Perfil y ajustes', 'perfil'],
+    ];
+    const admScreens = [
+      ['08', 'Panel · Resumen', 'admin', 'resumen'], ['09', 'Panel · Análisis IA', 'admin', 'analisis'],
+      ['10', 'Validaciones', 'validaciones', null], ['11', 'Revisión de versión', 'validar', null],
+      ['12', 'Mantenedores', 'gestion', 'equipos'], ['13', 'Gestión de documentos', 'documentos', null],
+    ];
+
+    const dlState = (m) => s.dl[m.codigo] || m.estado;
+
+    const filtered = this.MAN.filter((m) => {
+      const q = s.q.trim().toLowerCase();
+      const okQ = !q || (m.codigo + ' ' + m.titulo + ' ' + m.equipo + ' ' + m.comp).toLowerCase().includes(q);
+      const okC = s.cat === 'todas' || m.cat === s.cat;
+      return okQ && okC;
+    });
+
+    const msgs = this.msgList().map((m, i) => ({
+      isUser: m.role === 'user', isAi: m.role === 'ai', text: m.text, noInfo: !!m.noInfo,
+      hasCitas: !!(m.citas && m.citas.length),
+      citasLabel: m.citas ? (m.citas.length === 1 ? 'MANUAL CITADO' : m.citas.length + ' MANUALES CITADOS') : '',
+      citas: (m.citas || []).map((c, j) => {
+        const key = i + '-' + j;
+        const open = !!s.open[key];
+        return {
+          codigo: c.codigo, titulo: c.titulo, ref: c.ref, frag: c.frag, open,
+          toggleLabel: open ? 'OCULTAR FRAGMENTO' : 'VER FRAGMENTO',
+          toggle: () => this.setState((st) => ({ open: Object.assign({}, st.open, { [key]: !st.open[key] }) })),
+          ver: () => this.setState({ screen: 'visor', visor: c.codigo, page: c.page }),
+        };
+      }),
+    }));
+
+    const visorMan = this.MAN.find((m) => m.codigo === s.visor) || this.MAN[0];
+
+    const cola = this.COLA.filter((c) => s.aprobadas.indexOf(c.codigo) < 0);
+    const registros = { equipos: this.EQUIPOS, componentes: this.COMPONENTES, categorias: this.CATEGORIAS }[s.gTab] || [];
+    const val = this.COLA[s.valIdx] || this.COLA[0];
+    const per = this.PERIODOS[s.periodo];
+    const maxV = Math.max.apply(null, per.vals) || 1;
+    const stepX = per.vals.length > 1 ? 296 / (per.vals.length - 1) : 0;
+    const pts = per.vals.map((v, i) => (2 + i * stepX).toFixed(1) + ',' + (98 - (v / maxV) * 86).toFixed(1));
+    const chart = {
+      points: pts.join(' '),
+      area: '2,98 ' + pts.join(' ') + ' ' + (2 + (per.vals.length - 1) * stepX).toFixed(1) + ',98',
+      lx: (2 + (per.vals.length - 1) * stepX).toFixed(1),
+      ly: (98 - (per.vals[per.vals.length - 1] / maxV) * 86).toFixed(1),
+      total: String(per.vals.reduce((a, b) => a + b, 0)),
+      max: String(maxV),
+      labels: per.labels.map((l) => ({ l })),
+    };
+
+    return {
+      themeClass: dark ? 'dark' : '',
+      isDark: dark, isLight: !dark,
+      online, offline: !online,
+      syncOk: online && !s.syncing, syncing: s.syncing,
+      showSheet: this.props.showSystemSheet !== false,
+
+      sLogin: s.screen === 'login', sFaenas: s.screen === 'faenas', sInicio: s.screen === 'inicio',
+      sChat: s.screen === 'chat', sBiblio: s.screen === 'biblioteca', sVisor: s.screen === 'visor',
+      sPerfil: s.screen === 'perfil',
+
+      setLight: () => this.setState({ theme: 'light' }),
+      setDark: () => this.setState({ theme: 'dark' }),
+      toggleOnline: () => {
+        const next = !s.online;
+        if (next) {
+          this.setState({ online: true, syncing: true });
+          clearTimeout(this._t1);
+          this._t1 = setTimeout(() => this.setState({ syncing: false }), 2600);
+        } else this.setState({ online: false, syncing: false });
+      },
+
+      index: screens.map(([num, label, id]) => ({
+        num, label, go: this.go(id), on: s.screen === id, off: s.screen !== id,
+      })),
+      indexAdmin: admScreens.map(([num, label, id, tab]) => {
+        const on = s.screen === id && (!tab || (id === 'admin' ? s.adminTab === tab : s.gTab === tab));
+        return {
+          num, label, on, off: !on,
+          go: () => this.setState(Object.assign({ screen: id, drawer: false, rol: 'admin', confirm: null, form: null },
+            id === 'admin' && tab ? { adminTab: tab } : {}, id === 'gestion' && tab ? { gTab: tab } : {})),
+        };
+      }),
+
+      goLogin: this.go('login'), goFaenas: this.go('faenas'), goInicio: this.go('inicio'),
+      goChat: this.go('chat'), goBiblio: this.go('biblioteca'), goPerfil: this.go('perfil'),
+      goHistorial: () => this.setState({ screen: 'chat', convList: true, drawer: false }),
+      openDrawer: () => this.setState({ drawer: true }),
+      closeDrawer: () => this.setState({ drawer: false }),
+      drawer: s.drawer,
+      drawerNav: [
+        { label: 'Inicio', go: this.go('inicio') },
+        { label: 'Chat con la IA', go: this.go('chat') },
+        { label: 'Biblioteca técnica', go: this.go('biblioteca') },
+        { label: 'Perfil y configuración', go: this.go('perfil') },
+      ],
+
+      faenas: [
+        { nombre: 'Faena Norte', lugar: 'Sierra Gorda, Antofagasta', docs: '24', equipos: '9', peso: '1,2 GB', pick: this.go(s.rol === 'admin' ? 'admin' : 'inicio') },
+        { nombre: 'Faena Sur', lugar: 'Machalí, O’Higgins', docs: '17', equipos: '6', peso: '840 MB', pick: this.go(s.rol === 'admin' ? 'admin' : 'inicio') },
+      ],
+
+      recientes: [
+        { codigo: 'PTT-ELE-021', titulo: 'Cambio de piñón de ataque — mando final', equipo: 'Camión Electrónico 930E', hace: 'HACE 20 MIN', open: () => this.setState({ screen: 'visor', visor: 'PTT-ELE-021', page: 57 }) },
+        { codigo: 'ARM-01', titulo: 'Especificaciones de armado y torques de fábrica', equipo: 'Camión Electrónico 930E', hace: 'AYER 15:02', open: () => this.setState({ screen: 'visor', visor: 'ARM-01', page: 184 }) },
+      ],
+      convs: this.CONVS.map((c, i) => ({ titulo: c.titulo, meta: c.meta, open: () => this.setState({ screen: 'chat', convIdx: i, convList: false, drawer: false }) })),
+      aprobados: [
+        { codigo: 'PTT-ELE-020', titulo: 'Mantenimiento de Blower AY cada 500 h', ver: 'V3' },
+        { codigo: 'PTT-MEC-033', titulo: 'Cambio de aceite de mandos finales', ver: 'V2' },
+        { codigo: 'DT-HYD-007', titulo: 'Sistema hidráulico principal', ver: 'V6' },
+      ],
+
+      msgs, sending: s.sending, draft: s.draft, chatRef: this._chat,
+      convList: s.convList,
+      toggleConvList: () => this.setState({ convList: !s.convList }),
+      nuevaConv: () => this.setState({ convList: false, extra: 0, draft: '' }),
+      setDraft: (e) => this.setState({ draft: e.target.value }),
+      onKey: (e) => { if (e.key === 'Enter') this.send(); },
+      send: () => this.send(),
+
+      q: s.q,
+      setQ: (e) => this.setState({ q: e.target.value }),
+      clearQ: () => this.setState({ q: '' }),
+      askFromEmpty: () => this.setState({ screen: 'chat' }),
+      biblioMeta: online ? '24 DOCUMENTOS · 18 EN EL TELÉFONO' : 'MODO OFFLINE · 18 DISPONIBLES',
+      cats: [
+        { label: 'Todas', on: s.cat === 'todas', off: s.cat !== 'todas', pick: () => this.setState({ cat: 'todas' }) },
+        { label: 'Documento Técnico', on: s.cat === 'Documento Técnico', off: s.cat !== 'Documento Técnico', pick: () => this.setState({ cat: 'Documento Técnico' }) },
+        { label: 'Procedimiento de Mantenimiento', on: s.cat === 'Procedimiento de Mantenimiento', off: s.cat !== 'Procedimiento de Mantenimiento', pick: () => this.setState({ cat: 'Procedimiento de Mantenimiento' }) },
+      ],
+      manuales: filtered.map((m) => {
+        const st = dlState(m);
+        return {
+          codigo: m.codigo, titulo: m.titulo, cat: m.cat, equipo: m.equipo, comp: m.comp, fecha: m.fecha,
+          pesoPags: m.peso + ' · ' + m.pags + ' pág.',
+          esOffline: st === 'offline', esDescarga: st === 'descargando', esNube: st === 'nube',
+          pct: 'DESCARGANDO 64%',
+          accionLeer: st === 'offline' ? 'LEER OFFLINE' : 'ABRIR',
+          accionEspacio: st === 'offline' ? 'LIBERAR' : 'BAJAR',
+          open: () => this.setState({ screen: 'visor', visor: m.codigo, page: st === 'offline' ? 12 : 1 }),
+          ask: () => this.setState({ screen: 'chat' }),
+          storage: () => {
+            if (st !== 'offline' && !online) return this.setState({ dialog: 'offline' });
+            if (st === 'offline') return this.setState({ dialog: 'liberar' });
+            this.setState((prev) => ({ dl: Object.assign({}, prev.dl, { [m.codigo]: 'descargando' }) }));
+          },
+        };
+      }),
+      vacio: filtered.length === 0,
+
+      dialog: !!s.dialog,
+      dialogTitle: s.dialog === 'offline' ? 'Sin conexión' : '¿Liberar 312 MB?',
+      dialogText: s.dialog === 'offline'
+        ? 'La descarga queda en cola y se reanuda sola cuando el teléfono encuentre Wi-Fi. No pierdes nada.'
+        : 'Se borran del teléfono 4 manuales que no abres desde marzo. Puedes volver a descargarlos en Wi-Fi.',
+      dialogOk: s.dialog === 'offline' ? 'Entendido' : 'Liberar',
+      openDialog: () => this.setState({ dialog: 'liberar' }),
+      closeDialog: () => this.setState({ dialog: false }),
+
+      visorCodigo: visorMan.codigo,
+      visorEquipo: visorMan.equipo + ' · ' + visorMan.comp,
+      page: s.page,
+      pageLabel: s.page + ' / ' + visorMan.pags,
+      prevPage: () => this.setState({ page: Math.max(1, s.page - 1) }),
+      nextPage: () => this.setState({ page: Math.min(visorMan.pags, s.page + 1) }),
+
+      isAdmin: s.rol === 'admin', isTec: s.rol !== 'admin',
+      setRolTec: () => this.setState({ rol: 'tecnico', screen: 'inicio', drawer: false }),
+      setRolAdmin: () => this.setState({ rol: 'admin', screen: 'admin', drawer: false }),
+      adminZone: ['admin', 'gestion', 'validaciones', 'validar', 'documentos'].indexOf(s.screen) >= 0,
+      sAdmin: s.screen === 'admin', sGestion: s.screen === 'gestion', sValidar: s.screen === 'validar', sDocs: s.screen === 'documentos',
+      sValidaciones: s.screen === 'validaciones', noValidaciones: s.screen !== 'validaciones',
+      goAdmin: this.go('admin'), goDocs: this.go('documentos'),
+      goGestion: () => this.setState({ screen: 'gestion', drawer: false, confirm: null, form: null }),
+      goCola: () => this.setState({ screen: 'validaciones', drawer: false, confirm: null, form: null }),
+      tabResumen: () => this.setState({ adminTab: 'resumen' }),
+      tabAnalisis: () => this.setState({ adminTab: 'analisis' }),
+      onResumen: s.adminTab === 'resumen', onAnalisis: s.adminTab === 'analisis',
+      gTabs: [
+        { label: 'Equipos', badge: '5', on: s.gTab === 'equipos', off: s.gTab !== 'equipos', pick: () => this.setState({ gTab: 'equipos' }) },
+        { label: 'Componentes', badge: '5', on: s.gTab === 'componentes', off: s.gTab !== 'componentes', pick: () => this.setState({ gTab: 'componentes' }) },
+        { label: 'Categorías', badge: '3', on: s.gTab === 'categorias', off: s.gTab !== 'categorias', pick: () => this.setState({ gTab: 'categorias' }) },
+      ],
+      gEquipos: s.gTab === 'equipos', gComp: s.gTab === 'componentes', gCat: s.gTab === 'categorias',
+      gSubtitulo: { equipos: 'Mantenedor de Equipos', componentes: 'Mantenedor de Componentes', categorias: 'Mantenedor de Categorías' }[s.gTab],
+      gNuevo: { equipos: '+ EQUIPO', componentes: '+ COMPONENTE', categorias: '+ CATEGORÍA' }[s.gTab],
+      gBanner: s.gBanner, cerrarBanner: () => this.setState({ gBanner: null }),
+      nuevo: () => this.setState({ form: { kind: s.gTab, edit: false } }),
+      cola: cola.map((c, i) => Object.assign({}, c, {
+        esNueva: c.tipo === 'NUEVA VERSIÓN', esNuevo: c.tipo === 'DOCUMENTO NUEVO', tieneReemplazo: !!c.reemplaza,
+        revisar: () => this.setState({ screen: 'validar', valIdx: this.COLA.indexOf(c), checks: {} }),
+      })),
+      colaResumen: cola.length === 0 ? 'Cola limpia · nada bloqueando terreno' : cola.length + ' versiones esperan revisión · no llegan a terreno hasta ser aprobadas',
+      colaVacia: cola.length === 0, colaCount: String(cola.length), colaHay: cola.length > 0,
+
+      registros: registros.map((r) => ({
+        cod: r.cod, nombre: r.nombre, extra: r.extra, a: r.a, b: r.b, activo: r.activo, inactivo: !r.activo,
+        editar: () => this.setState({ form: { kind: s.gTab, edit: true, nombre: r.nombre, cod: r.cod } }),
+        baja: () => this.setState({ confirm: { title: r.activo ? '¿Dar de baja ' + r.cod + '?' : '¿Reactivar ' + r.cod + '?', text: r.activo ? 'No se elimina nada. ' + r.nombre + ' deja de estar disponible para asociar documentos nuevos y queda marcado como inactivo; su historial y sus documentos se conservan.' : 'Vuelve a estar disponible para asociar documentos nuevos.', ok: r.activo ? 'Dar de baja' : 'Reactivar', tone: r.activo ? 'bad' : 'ok' } }),
+      })),
+      esCategoria: s.gTab === 'categorias',
+
+      form: !!s.form,
+      formTitle: s.form ? ((s.form.edit ? 'Editar ' : 'Nueva ') + ({ equipos: s.form.edit ? 'equipo' : 'equipo', componentes: s.form.edit ? 'componente' : 'componente', categorias: 'categoría' }[s.form.kind] || 'registro')) : '',
+      formSub: s.form ? (s.form.edit ? s.form.cod + ' · los cambios se aplican a los documentos ya asociados' : 'Queda activo y disponible de inmediato') : '',
+      formFields: s.form ? ({
+        equipos: [ { label: 'CÓDIGO', value: s.form.cod || 'CMN-', hint: 'Único por faena', sel: false }, { label: 'NOMBRE', value: s.form.nombre || '', hint: '', sel: false }, { label: 'UBICACIÓN', value: '', hint: 'Opcional', sel: false } ],
+        componentes: [ { label: 'CÓDIGO', value: s.form.cod || 'CMP-', hint: '', sel: false }, { label: 'NOMBRE', value: s.form.nombre || '', hint: '', sel: false }, { label: 'EQUIPO PADRE', value: 'Camión Electrónico 930E', hint: 'Obligatorio', sel: true } ],
+        categorias: [ { label: 'NOMBRE', value: s.form.nombre || '', hint: '', sel: false }, { label: 'DESCRIPCIÓN', value: '', hint: 'Opcional', sel: false } ],
+      }[s.form.kind] || []) : [],
+      cerrarForm: () => this.setState({ form: null }),
+      guardarForm: () => this.setState({ form: null, gBanner: 'Registro guardado · disponible para asociar documentos' }),
+
+      confirm: !!s.confirm,
+      cTitle: s.confirm ? s.confirm.title : '', cText: s.confirm ? s.confirm.text : '', cOk: s.confirm ? s.confirm.ok : '',
+      cBad: !!(s.confirm && s.confirm.tone === 'bad'), cOkTone: !!(s.confirm && s.confirm.tone !== 'bad'),
+      cerrarConfirm: () => this.setState({ confirm: null }),
+      ejecutarConfirm: () => {
+        const c = s.confirm || {};
+        if (c.action === 'aprobar') {
+          return this.setState({ confirm: null, screen: 'validaciones', checks: {}, aprobadas: s.aprobadas.concat([c.codigo]), gBanner: c.ver + ' de ' + c.codigo + ' aprobada y publicada · indexada para la IA' });
+        }
+        this.setState({ confirm: null, gBanner: 'Cambio aplicado' });
+      },
+
+      navAdmin: s.screen !== 'validar',
+      noAdmin: s.screen !== 'admin', noGestion: s.screen !== 'gestion', noDocs: s.screen !== 'documentos',
+      formHasFields: !!(s.form && s.form.kind !== 'version'),
+      val: Object.assign({}, val, { esNuevoDoc: !val.reemplaza }),
+      valTipoNueva: val.tipo === 'NUEVA VERSIÓN', valReemplazo: !!val.reemplaza,
+      checks: [
+        { label: 'Revisé el PDF completo, no solo la portada', on: !!s.checks.a, off: !s.checks.a, toggle: () => this.setState({ checks: Object.assign({}, s.checks, { a: !s.checks.a }) }) },
+        { label: 'El equipo y el componente declarados son los correctos', on: !!s.checks.b, off: !s.checks.b, toggle: () => this.setState({ checks: Object.assign({}, s.checks, { b: !s.checks.b }) }) },
+        { label: 'Cumple el estándar de seguridad operacional de la faena', on: !!s.checks.c, off: !s.checks.c, toggle: () => this.setState({ checks: Object.assign({}, s.checks, { c: !s.checks.c }) }) },
+      ],
+      checksOk: !!(s.checks.a && s.checks.b && s.checks.c),
+      checksFaltan: !(s.checks.a && s.checks.b && s.checks.c),
+      checksLabel: (s.checks.a ? 1 : 0) + (s.checks.b ? 1 : 0) + (s.checks.c ? 1 : 0) + ' DE 3 VERIFICACIONES',
+      verPdfVal: () => this.setState({ screen: 'visor', visor: 'ARM-01', page: 22 }),
+      pedirAprobar: () => this.setState({ confirm: { title: '¿Aprobar ' + val.ver + ' de ' + val.codigo + '?', text: 'Queda disponible en terreno de inmediato y se indexa para que la IA la cite. ' + (val.reemplaza ? 'La versión anterior pasa a archivada.' : 'Es la primera versión aprobada de este documento.'), ok: 'Aprobar y publicar', tone: 'ok', action: 'aprobar', codigo: val.codigo, ver: val.ver } }),
+      abrirRechazo: () => this.setState({ reject: true }),
+      reject: s.reject,
+      cerrarRechazo: () => this.setState({ reject: false }),
+      enviarRechazo: () => this.setState({ reject: false, screen: 'validaciones', checks: {}, aprobadas: s.aprobadas.concat([val.codigo]), gBanner: val.ver + ' de ' + val.codigo + ' rechazada · se avisó a ' + val.autor }),
+
+      docs: this.DOCS.map((d) => ({
+        cod: d.cod, titulo: d.titulo, equipo: d.equipo, comp: d.comp, cat: d.cat, activa: d.activa, estado: d.estado,
+        abierto: s.openDoc === d.cod,
+        histLabel: (s.openDoc === d.cod ? 'OCULTAR HISTORIAL' : 'HISTORIAL (' + d.hist.length + ')'),
+        toggle: () => this.setState({ openDoc: s.openDoc === d.cod ? null : d.cod }),
+        hist: d.hist.map((h) => ({
+          v: h.v, fecha: h.fecha, autor: h.autor, nota: h.nota, tieneNota: !!h.nota,
+          esAprob: h.est === 'APROBADA', esArch: h.est === 'ARCHIVADA', esPend: h.est === 'PENDIENTE', esRech: h.est === 'RECHAZADA', est: h.est,
+        })),
+        subir: () => this.setState({ form: { kind: 'version', doc: d.cod, titulo: d.titulo } }),
+        baja: () => this.setState({ confirm: { title: '¿Dar de baja ' + d.cod + '?', text: 'El documento deja de mostrarse a los técnicos y sale del índice de la IA. Las versiones y su historial se conservan; puedes reactivarlo después.', ok: 'Dar de baja', tone: 'bad' } }),
+      })),
+      esVersion: !!(s.form && s.form.kind === 'version'),
+      versionDoc: s.form && s.form.doc ? s.form.doc : '',
+      versionTitulo: s.form && s.form.titulo ? s.form.titulo : '',
+
+      periodos: [
+        { label: 'Semanal', on: s.periodo === 'semanal', off: s.periodo !== 'semanal', pick: () => this.setState({ periodo: 'semanal' }) },
+        { label: 'Mensual', on: s.periodo === 'mensual', off: s.periodo !== 'mensual', pick: () => this.setState({ periodo: 'mensual' }) },
+        { label: 'Anual', on: s.periodo === 'anual', off: s.periodo !== 'anual', pick: () => this.setState({ periodo: 'anual' }) },
+      ],
+      chart, consultas: per.consultas, delta: per.delta,
+      categorias: [
+        { nombre: 'Procedimiento de Mantenimiento', n: '2 documentos', pct: '67%', w: '67%' },
+        { nombre: 'Documento Técnico', n: '1 documento', pct: '33%', w: '33%' },
+        { nombre: 'Instructivo de Seguridad', n: 'sin documentos', pct: '0%', w: '2%' },
+      ],
+      topIA: [
+        { cod: 'ARM-01', n: '148', w: '100%', comp: 'Tren de Potencia' },
+        { cod: 'PTT-ELE-021', n: '96', w: '65%', comp: 'Mando Final' },
+        { cod: 'PTT-ELE-020', n: '61', w: '41%', comp: 'Blower AY' },
+      ],
+      sinDoc: [
+        { cod: 'CMN-793F', nombre: 'Camión Electrónico 793F' },
+        { cod: 'PAL-PC5500', nombre: 'Pala Hidráulica PC5500' },
+        { cod: 'PER-DKS', nombre: 'Perforadora DKS SmartROC' },
+        { cod: 'CAR-994K', nombre: 'Cargador Frontal 994K' },
+      ],
+      navTrabajo: [
+        { label: 'Panel administrativo', sub: 'KPIs, cobertura y análisis de la IA', badge: '', sinBadge: true, conBadge: false, on: s.screen === 'admin', off: s.screen !== 'admin', go: this.go('admin') },
+        { label: 'Validaciones', sub: cola.length > 0 ? 'Cola de versiones esperando revisión' : 'Sin pendientes · cola al día', badge: String(cola.length), sinBadge: cola.length === 0, conBadge: cola.length > 0, on: s.screen === 'validaciones' || s.screen === 'validar', off: !(s.screen === 'validaciones' || s.screen === 'validar'), go: () => this.setState({ screen: 'validaciones', drawer: false }) },
+        { label: 'Gestión de documentos', sub: 'Catálogo, versiones e historial', badge: '', sinBadge: true, conBadge: false, on: s.screen === 'documentos', off: s.screen !== 'documentos', go: this.go('documentos') },
+      ],
+      navConsulta: [
+        { label: 'Biblioteca técnica', sub: '24 documentos de la faena', on: s.screen === 'biblioteca', off: s.screen !== 'biblioteca', go: this.go('biblioteca') },
+        { label: 'Chat con la IA', sub: 'Respuestas citadas de los manuales', on: s.screen === 'chat', off: s.screen !== 'chat', go: this.go('chat') },
+      ],
+      navConfig: [
+        { label: 'Mantenedores', sub: 'Equipos · Componentes · Categorías', on: s.screen === 'gestion', off: s.screen !== 'gestion', go: () => this.setState({ screen: 'gestion', drawer: false }) },
+        { label: 'Perfil y configuración', sub: 'Cuenta, tema y almacenamiento', on: s.screen === 'perfil', off: s.screen !== 'perfil', go: this.go('perfil') },
+      ],
+
+      tokens: this.TOKENS,
+    };
+  }
+
+  send() {
+    const d = this.state.draft.trim();
+    if (!d) return;
+    this.setState({ draft: '', sending: true, userExtra: d, extra: 0 });
+    clearTimeout(this._t2);
+    this._t2 = setTimeout(() => this.setState({ sending: false, extra: 1 }), 1800);
+  }
+}
+
+</script>
+</body>
+</html>

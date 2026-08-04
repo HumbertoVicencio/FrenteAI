@@ -1,0 +1,6 @@
+{
+  "name": "Pulso",
+  "description": "Aplicación inteligente para consulta de manuales técnicos en minería mediante Chat de IA.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

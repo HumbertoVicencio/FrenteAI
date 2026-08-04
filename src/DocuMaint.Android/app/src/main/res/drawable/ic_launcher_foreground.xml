@@ -1,0 +1,43 @@
+<!-- Marca "Perno" (Fase 12 — reemplaza el "Faro"/cerro azul-cián heredado del theme Glass
+     por el ícono elegido del nuevo sistema Señalética Industrial: cabeza de perno hexagonal
+     con un sensor al centro, en el naranja de marca vigente). Recentrada en la zona segura
+     del ícono adaptativo (108x108, contenido dentro del ~66% central para no quedar
+     recortada por las máscaras de los distintos launchers: círculo, squircle, etc). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Cabeza de perno (hexágono), degradado rojo-óxido (base) a ámbar (cumbre) -->
+    <path
+        android:pathData="M54,19.44 L78.41,33.48 L78.41,61.56 L54,75.6 L29.59,61.56 L29.59,33.48 Z"
+        android:strokeWidth="7.02"
+        android:strokeLineJoin="round">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:type="linear"
+                android:startX="54"
+                android:startY="75.6"
+                android:endX="54"
+                android:endY="19.44"
+                android:startColor="#C85A17"
+                android:endColor="#FF9524" />
+        </aapt:attr>
+    </path>
+
+    <!-- Sensor al centro -->
+    <path
+        android:pathData="M42,47.52 A12,12 0 1 0 66,47.52 A12,12 0 1 0 42,47.52 Z"
+        android:strokeColor="#FF9524"
+        android:strokeWidth="4.32" />
+
+    <!-- Marcas de lectura del sensor -->
+    <path
+        android:pathData="M54,28.08 L54,35.64 M54,59.4 L54,66.96 M36.72,47.52 L44.28,47.52 M63.72,47.52 L71.28,47.52"
+        android:strokeColor="#FF9524"
+        android:strokeWidth="4.32"
+        android:strokeLineCap="round"
+        android:strokeAlpha="0.7" />
+</vector>

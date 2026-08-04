@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics><meta name="design_doc_mode" content="canvas"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+--desk:#D9D5CD;--desk-ink:#3A3630;--desk-line:rgba(20,18,16,.16);--frame:#B8B2A8;
+--bg:#F2F0EB;--panel:#FFFFFF;--panel-2:#E7E3DB;
+--ink:#141210;--ink-2:#57514A;--ink-3:#66605A;
+--line:rgba(20,18,16,.13);--line-2:rgba(20,18,16,.28);
+--signal:#A94F00;--signal-ink:#FFFFFF;--signal-soft:rgba(169,79,0,.10);
+--ai:#1C5C7A;--ai-soft:rgba(28,92,122,.10);
+--ok:#1E6B45;--ok-soft:rgba(30,107,69,.10);
+--warn:#8A5A00;--bad:#A32D1F;--ok-ink:#FFFFFF;--bad-ink:#FFFFFF;
+--paper:#FFFFFF;--paper-ink:#141210;--paper-2:#EFEDE8;
+}
+.dark{
+--desk:#0C0B0A;--desk-ink:#CFC9C0;--desk-line:rgba(244,241,235,.14);--frame:#2A2825;
+--bg:#141312;--panel:#1C1B19;--panel-2:#262421;
+--ink:#F4F1EB;--ink-2:#ADA69D;--ink-3:#938C82;
+--line:rgba(244,241,235,.14);--line-2:rgba(244,241,235,.30);
+--signal:#FF9524;--signal-ink:#1A1408;--signal-soft:rgba(255,149,36,.14);
+--ai:#77C4E4;--ai-soft:rgba(119,196,228,.14);
+--ok:#5CC98F;--ok-soft:rgba(92,201,143,.14);
+--warn:#E3AC42;--bad:#FF8574;--ok-ink:#0C1A13;--bad-ink:#2A0C06;
+--paper:#191A1C;--paper-ink:#E9E7E3;--paper-2:#232527;
+}
+body{margin:0;background:#D9D5CD;font-family:'IBM Plex Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--signal);text-decoration:none}
+a:hover{color:var(--ink)}
+@keyframes faiBar{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+@keyframes faiIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes faiSlide{from{transform:translateX(-100%)}to{transform:none}}
+</style></helmet>
+<!-- NOTA: archivo de referencia de diseño guardado localmente. Contiene los
+     tokens, paleta, tipografía y layout exactos del prototipo FrenteAI
+     (dirección "señalética industrial" elegida por el usuario). Ver los
+     valores --bg/--panel/--ink/--signal/--ai/--ok/--warn/--bad arriba y el
+     array TOKENS más abajo para los hex exactos en claro/oscuro. -->
+</x-dc>
+</body>
+</html>
